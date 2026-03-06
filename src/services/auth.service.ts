@@ -1,9 +1,9 @@
 import logger from "../configs/logger.config";
 import prisma from "../configs/prisma-client.config";
-import { Login } from "../dtos/auth.dto";
+import { Login, ResetPassword } from "../dtos/auth.dto";
 import { createError } from "../exceptions/error.exception";
 import { createAccesToken } from "../utils/auth.util";
-import { verifyHash } from "../utils/hash.util";
+import { hashPassword, verifyHash } from "../utils/hash.util";
 
 export const authLogin = async (payload: Login): Promise<string> => {
   try {
@@ -33,7 +33,45 @@ export const authLogin = async (payload: Login): Promise<string> => {
 
     return accesToken;
   } catch (err: any) {
-    logger.error(`Auth service error ${err.message}`);
+    logger.error(`Auth login error: ${err.message}`);
     throw err;
   }
 };
+
+export const authResetPassword = async (payload: ResetPassword, userId: string): Promise<string> => {
+  try {
+    const isUserExist = await prisma.user.findFirst({
+      where: {
+        id: userId
+      }
+    });
+
+    if (!isUserExist) {
+      logger.warn('Process failed user not found');
+      throw createError('failed', 404, 'Akun tidak ditemukan');
+    }
+
+    const { passwordLama, passwordBaru } = payload
+
+    const isPasswordCorect = await verifyHash(isUserExist.password, passwordLama);
+
+    if (!isPasswordCorect) {
+      logger.warn('Process failed password incorect');
+      throw createError('failed', 401, 'Password lama salah');
+    }
+
+    const hashedNewPassword = await hashPassword(passwordBaru);
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        password: hashedNewPassword
+      }
+    });
+    
+    return "Password berhasil diubah";
+  } catch (err: any) {
+    logger.error(`Auth reset password error: ${err.message}`);
+    throw err;
+  }
+}

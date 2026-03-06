@@ -6,7 +6,7 @@ import { makeUserPassword } from "../utils/auth.util";
 import { hashPassword } from "../utils/hash.util";
 import { sendUserCredential } from "./mail.service";
 
-export const createNewUser = async (payload: User) => {
+export const createNewUser = async (payload: User): Promise<User> => {
   try {
     const { username, email, phone, role } = payload;
 
@@ -48,7 +48,7 @@ export const createNewUser = async (payload: User) => {
     });
     
     await sendUserCredential(username, plainPassword, email);
-
+    
     return newUser;
   } catch (err: any) {
     logger.error(`User service error ${err.message}`);
