@@ -5,7 +5,7 @@ import { createError } from "../exceptions/error.exception";
 import { createAccesToken } from "../utils/auth.util";
 import { verifyHash } from "../utils/hash.util";
 
-export const authLogin = async (payload: Login) => {
+export const authLogin = async (payload: Login): Promise<string> => {
   try {
     const { username, password } = payload;
 

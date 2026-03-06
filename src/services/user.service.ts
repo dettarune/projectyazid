@@ -28,7 +28,7 @@ export const createNewUser = async (payload: User) => {
       throw createError("failed", 409, `${duplicateField} sudah dipakai`);
     }
 
-    const plainPassword: string = makeUserPassword(username);
+    const plainPassword: string = makeUserPassword(6);
     const hashedPassword: string = await hashPassword(plainPassword);
 
     const newUser = await prisma.user.create({

@@ -30,32 +30,37 @@ export const sendUserCredential = async (
   to: string,
 ) => {
   const htmlContent = `
-    <div style="font-family: Arial, sans-serif; background-color:#f5f5f5; padding:20px;">
-        <div style="max-width:500px; margin:auto; background:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
-            
-            <div style="background:#912323; color:#ffffff; padding:16px; text-align:center; font-size:18px; font-weight:bold;">
-                Account Information
-            </div>
+  <div style="font-family: Arial, Helvetica, sans-serif; background:#f4f6f8; padding:30px;">
+  <div style="max-width:480px; margin:auto; background:#ffffff; border-radius:8px; 
+              box-shadow:0 4px 12px rgba(0,0,0,0.08); overflow:hidden;">
 
-            <div style="padding:20px; color:#333;">
-                <p>Your account has been created. Here are your login details:</p>
-
-                <div style="background:#f9f9f9; padding:15px; border-radius:6px; border:1px solid #eee;">
-                    <p style="margin:8px 0;"><strong>Username:</strong> ${username}</p>
-                    <p style="margin:8px 0;"><strong>Password:</strong> ${pw}</p>
-                </div>
-
-                <p style="margin-top:20px;">
-                    Please keep your credentials safe.
-                </p>
-            </div>
-
-            <div style="background:#912323; color:#ffffff; text-align:center; padding:10px; font-size:12px;">
-                System Notification
-            </div>
-
-        </div>
+    <div style="background:#912323; padding:16px; text-align:center;">
+      <span style="color:#ffffff; font-size:18px; font-weight:600;">
+        Account Information
+      </span>
     </div>
+
+    <div style="padding:24px; color:#333333; font-size:14px; line-height:1.6;">
+      <p style="margin-top:0;">
+        Your account has been successfully created. Below are your login details:
+      </p>
+
+      <div style="background:#fafafa; border:1px solid #eaeaea; border-radius:6px; padding:16px; margin:18px 0;">
+        <p style="margin:6px 0;"><strong>Username:</strong> ${username}</p>
+        <p style="margin:6px 0;"><strong>Password:</strong> ${pw}</p>
+      </div>
+
+      <p style="margin-bottom:0;">
+        Please keep your credentials secure and do not share them with anyone.
+      </p>
+    </div>
+
+    <div style="background:#f7f7f7; text-align:center; padding:12px; font-size:12px; color:#777;">
+      System Notification
+    </div>
+
+  </div>
+</div>
     `;
 
   return sendMail(to, "Informasi Login Akun Anda", htmlContent);

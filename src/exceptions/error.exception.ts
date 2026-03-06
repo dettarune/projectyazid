@@ -10,7 +10,7 @@ class AppError extends Error {
     }
 };
 
-export const isAppError = (err: any): err is AppError => {
+export const isAppError = (err: any): boolean => {
     return err instanceof AppError;
 };
 

@@ -1,20 +1,13 @@
 import logger from "../configs/logger.config";
 import jwt from "jsonwebtoken";
 
-export const makeRandomId = (length: number): string => {
-  let id = "";
+export const makeUserPassword = (length: number): string => {
+  let rawPassword = "";
   const char = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   for (let i = 0; i < length; i++) {
-    id += char.charAt(Math.floor(Math.random() * char.length));
+    rawPassword += char.charAt(Math.floor(Math.random() * char.length));
   }
-  return id;
-};
-
-export const makeUserPassword = (username: string): string => {
-  const randId = makeRandomId(6);
-  const pw = `${randId}:${username}`;
-
-  return pw;
+  return rawPassword;
 };
 
 const JWT_SECRET: string = String(process.env.JWT_SECRET);
@@ -37,7 +30,17 @@ export const createAccesToken = (
     );
     return token;
   } catch (err: any) {
-    logger.info(`create acces token error: ${err.message}`);
+    logger.error(`create acces token error: ${err.message}`);
     throw err;
   }
 };
+
+export const verifyAccesToken = (token: string) => {
+    try {
+        const decodeToken = jwt.verify(token, JWT_SECRET);
+        return decodeToken;
+    } catch (err: any) {
+        logger.error(`Failed to verify acces token ${err.message}`);
+        return null;
+    }
+}
