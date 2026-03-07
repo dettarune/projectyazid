@@ -55,3 +55,43 @@ export const createNewUser = async (payload: User): Promise<User> => {
     throw err;
   }
 };
+
+export const deleteUserById = async (userId: string): Promise<string> => {
+  try {
+    const isUserExist = await prisma.user.findFirst({
+      where: { id: userId }
+    });
+
+    if (!isUserExist) {
+      logger.warn('Process failed user not found');
+      throw createError('failed', 404, 'Akun tidak ditemukan');
+    };
+
+    await prisma.user.delete({
+      where: {id: userId}
+    });
+
+    return "Akun berhasil di hapus";
+  } catch (err: any) {
+    logger.error(`User service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const getUsersList = async (): Promise<User[]> => {
+  try {
+    const getUsersData = await prisma.user.findMany({ select: {
+      id: true,
+      username: true,
+      email: true,
+      phone: true,
+      role: true
+    }});
+
+    return getUsersData;
+
+  } catch (err: any) {
+    logger.error(`User service error: ${err.message}`);
+    throw err;
+  }
+}

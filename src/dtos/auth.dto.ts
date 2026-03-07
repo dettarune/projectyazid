@@ -5,6 +5,11 @@ export type Login = {
     password: string
 };
 
+export type LoginResponse = {
+  accesToken: string;
+  role: "user" | "admin";
+};
+
 export const loginSchema: ObjectSchema = Joi.object({
     username: Joi.string().min(3).max(20).required().messages({
         "string.min": "Username minimal 3 karakter",
