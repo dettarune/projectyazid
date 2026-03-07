@@ -1,12 +1,14 @@
 import logger from "../configs/logger.config";
 import prisma from "../configs/prisma-client.config";
-import { User } from "../dtos/user.dto";
+import { UserRequest, UserResponse } from "../dtos/user.dto";
 import { createError } from "../exceptions/error.exception";
 import { makeUserPassword } from "../utils/auth.util";
 import { hashPassword } from "../utils/hash.util";
 import { sendUserCredential } from "./mail.service";
 
-export const createNewUser = async (payload: User): Promise<User> => {
+export const createNewUser = async (
+  payload: UserRequest,
+): Promise<UserResponse> => {
   try {
     const { username, email, phone, role } = payload;
 
@@ -40,15 +42,16 @@ export const createNewUser = async (payload: User): Promise<User> => {
         role,
       },
       select: {
+        id: true,
         username: true,
         email: true,
         phone: true,
         role: true,
-      }
+      },
     });
-    
+
     await sendUserCredential(username, plainPassword, email);
-    
+
     return newUser;
   } catch (err: any) {
     logger.error(`User service error ${err.message}`);
@@ -59,16 +62,16 @@ export const createNewUser = async (payload: User): Promise<User> => {
 export const deleteUserById = async (userId: string): Promise<string> => {
   try {
     const isUserExist = await prisma.user.findFirst({
-      where: { id: userId }
+      where: { id: userId },
     });
 
     if (!isUserExist) {
-      logger.warn('Process failed user not found');
-      throw createError('failed', 404, 'Akun tidak ditemukan');
-    };
+      logger.warn("Process failed user not found");
+      throw createError("failed", 404, "Akun tidak ditemukan");
+    }
 
     await prisma.user.delete({
-      where: {id: userId}
+      where: { id: userId },
     });
 
     return "Akun berhasil di hapus";
@@ -78,20 +81,48 @@ export const deleteUserById = async (userId: string): Promise<string> => {
   }
 };
 
-export const getUsersList = async (): Promise<User[]> => {
+export const getUsersList = async (): Promise<UserResponse[]> => {
   try {
-    const getUsersData = await prisma.user.findMany({ select: {
-      id: true,
-      username: true,
-      email: true,
-      phone: true,
-      role: true
-    }});
+    const getUsersData = await prisma.user.findMany({
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        phone: true,
+        role: true,
+      },
+    });
 
     return getUsersData;
-
   } catch (err: any) {
     logger.error(`User service error: ${err.message}`);
     throw err;
   }
-}
+};
+
+export const getUserProfile = async (userId: string): Promise<UserResponse> => {
+  try {
+    const userProfile = await prisma.user.findFirst({
+      where: {
+        id: userId,
+      },
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        phone: true,
+        role: true,
+      },
+    });
+
+    if (!userProfile) {
+      logger.warn("Process failed user not found");
+      throw createError("failed", 404, "Akun tidak ditemukan");
+    }
+
+    return userProfile;
+  } catch (err: any) {
+    logger.error(`User service error: ${err.message}`);
+    throw err;
+  }
+};

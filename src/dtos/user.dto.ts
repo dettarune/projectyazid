@@ -1,6 +1,14 @@
 import Joi, { ObjectSchema } from "joi";
 
-export type User = {
+export type UserRequest = {
+  username: string;
+  email: string;
+  phone: string;
+  role: "user" | "admin";
+};
+
+export type UserResponse = {
+  id: string,
   username: string;
   email: string;
   phone: string;

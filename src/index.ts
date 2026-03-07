@@ -23,7 +23,7 @@ app.get("/health", (_: Request, res: Response) => {
   });
 });
 
-app.use("/v1", v1Route);
+app.use("/api/v1", v1Route);
 
 app.use(errorHandler);
 
