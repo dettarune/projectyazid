@@ -1,11 +1,11 @@
 import logger from "../configs/logger.config";
 import prisma from "../configs/prisma-client.config";
-import { Login, LoginResponse, ResetPassword } from "../dtos/auth.dto";
+import { LoginRequest, LoginResponse, ResetPassword } from "../dtos/auth.dto";
 import { createError } from "../exceptions/error.exception";
 import { createAccesToken } from "../utils/auth.util";
 import { hashPassword, verifyHash } from "../utils/hash.util";
 
-export const authLogin = async (payload: Login): Promise<LoginResponse> => {
+export const authLogin = async (payload: LoginRequest): Promise<LoginResponse> => {
   try {
     const { username, password } = payload;
 

@@ -70,11 +70,11 @@ export const deleteUserById = async (userId: string): Promise<string> => {
       throw createError("failed", 404, "Akun tidak ditemukan");
     }
 
-    await prisma.user.delete({
+    const deleteUserData = await prisma.user.delete({
       where: { id: userId },
     });
 
-    return "Akun berhasil di hapus";
+    return deleteUserData.username;
   } catch (err: any) {
     logger.error(`User service error: ${err.message}`);
     throw err;
@@ -100,7 +100,7 @@ export const getUsersList = async (): Promise<UserResponse[]> => {
   }
 };
 
-export const getUserProfile = async (userId: string): Promise<UserResponse> => {
+export const getProfileById = async (userId: string): Promise<UserResponse> => {
   try {
     const userProfile = await prisma.user.findFirst({
       where: {

@@ -1,6 +1,6 @@
 import Joi, { ObjectSchema } from "joi";
 
-export type Login = {
+export type LoginRequest = {
     username: string,
     password: string
 };

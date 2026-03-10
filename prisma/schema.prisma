@@ -28,3 +28,57 @@ model User {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 }
+
+model Master_Items {
+  id               String @id @default(nanoid())
+  master_inv_code  String @unique
+  item_name        String
+  item_description String
+  img_url          String
+  img_public_id    String
+
+  location_id String
+  category_id String
+
+  // relation 
+  location Locations @relation(fields: [location_id], references: [id])
+  category Categorys @relation(fields: [category_id], references: [id])
+
+  // 1:N Item Details
+  itemDetail Items[]
+  created_at DateTime @default(now())
+}
+
+model Locations {
+  id            String   @id @default(nanoid())
+  location_name String   @unique
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  // 1:1 Master_Item
+  masterItems Master_Items[]
+}
+
+model Categorys {
+  id            String   @id @default(nanoid())
+  category_name String   @unique
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  // 1:1 Master_Item
+  masterItems Master_Items[]
+}
+
+enum ItemStatus {
+  tersedia
+  dipinjam
+}
+
+model Items {
+  id             String           @id @default(nanoid())
+  master_item_id String
+  item_inv_code  String           @unique
+  status         ItemStatus @default(dipinjam)
+
+  masterItem Master_Items @relation(fields: [master_item_id], references: [id])
+}

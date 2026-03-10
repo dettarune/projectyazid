@@ -1,3 +1,4 @@
+import { Request } from "express";
 import logger from "../configs/logger.config";
 import jwt from "jsonwebtoken";
 
@@ -44,3 +45,17 @@ export const verifyAccesToken = (token: string) => {
         return null;
     }
 }
+
+interface AuthRequest extends Request {
+  user?: any;
+};
+
+interface UserPayload {
+  id: string;
+  username: string;
+  role: string;
+}
+
+export const getPayload = (req: AuthRequest): UserPayload => {
+  return req.user
+};
