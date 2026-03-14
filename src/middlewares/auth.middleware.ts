@@ -46,7 +46,7 @@ export const authMiddleware = (
     // @ts-ignore
     req.user = verifiedToken;
     logger.info(
-      `Verify token succesfully procesed welcome: ${verifiedToken?.username}`,
+      `Welcome: ${verifiedToken?.username} role: ${verifiedToken?.role}`,
     );
     next();
   } catch (err: any) {

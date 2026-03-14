@@ -18,7 +18,7 @@ prisma.$connect()
 prisma.$on("query", (e) => {
     console.log("Query: ", e.query);
     console.log("Param: ", JSON.parse(e.params));
-    console.log("Duration: ", e.duration + 'ms');
+    console.log("Duration: ", e.duration + 'ms \n');
 });
 
 prisma.$on("warn", (e) => console.warn('Prisma warn: ', e));

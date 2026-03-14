@@ -10,7 +10,7 @@ import {
 } from "../services/user.service";
 import { getPayload } from "../utils/auth.util";
 
-export const storeUser = asyncHandler(async (req: Request, res: Response) => {
+export const createUser = asyncHandler(async (req: Request, res: Response) => {
   const value: UserRequest = validatePayload(userSchema, req.body, "storeUser");
   const result = await createNewUser(value);
 

@@ -29,56 +29,65 @@ model User {
   updated_at DateTime @updatedAt
 }
 
-model Master_Items {
-  id               String @id @default(nanoid())
-  master_inv_code  String @unique
-  item_name        String
-  item_description String
-  img_url          String
-  img_public_id    String
+model Item {
+  id          String   @id @default(uuid())
+  itemCode    String   @unique
+  name        String
+  description String
+  imageId     String   @unique
+  categoryId  String
+  locationId  String
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
 
-  location_id String
-  category_id String
+  image    Image    @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
 
-  // relation 
-  location Locations @relation(fields: [location_id], references: [id])
-  category Categorys @relation(fields: [category_id], references: [id])
-
-  // 1:N Item Details
-  itemDetail Items[]
-  created_at DateTime @default(now())
+  Items_Units Items_Units[]
 }
 
-model Locations {
+model Image {
   id            String   @id @default(nanoid())
-  location_name String   @unique
+  imageUrl      String
+  imagePublicId String
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
 
-  // 1:1 Master_Item
-  masterItems Master_Items[]
+  Items Item?
 }
 
-model Categorys {
-  id            String   @id @default(nanoid())
-  category_name String   @unique
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
+model Category {
+  id           String   @id @default(nanoid())
+  categoryName String   @unique
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
 
-  // 1:1 Master_Item
-  masterItems Master_Items[]
+  Items Item[]
 }
 
-enum ItemStatus {
+model Location {
+  id           String   @id @default(nanoid())
+  locationName String   @unique
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  Items Item[]
+}
+
+enum UnitStatus {
   tersedia
   dipinjam
+  maintanance
 }
 
-model Items {
-  id             String           @id @default(nanoid())
-  master_item_id String
-  item_inv_code  String           @unique
-  status         ItemStatus @default(dipinjam)
+model Items_Units {
+  id           String     @id @default(nanoid())
+  itemId       String
+  itemUnitCode String     @unique
+  status       UnitStatus @default(tersedia)
+  created_at   DateTime   @default(now())
+  updated_at   DateTime   @updatedAt
 
-  masterItem Master_Items @relation(fields: [master_item_id], references: [id])
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
 }

@@ -4,7 +4,6 @@ import logger from "../configs/logger.config";
 
 export function errorHandler(err: any, _: Request, res: Response, next: NextFunction) {
   if (isAppError(err)) {
-    logger.error(`${err.status} = ${err.message}`);
     return res.status(err.statusCode || 500).json({
       status: err.status,
       statusCode: err.statusCode,
