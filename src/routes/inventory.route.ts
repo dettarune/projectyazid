@@ -7,16 +7,34 @@ import {
   createLocation,
   getCategorys,
   getLocations,
-  addNewItemController,
+  getItems,
+  deleteItem,
+  deleteUnit,
+  updateUnit,
+  createItem,
+  getItem,
 } from "../controllers/inventory.controller";
+import { validateDTO } from "../middlewares/validation.middleware";
+import { categorySchema, itemSchema, locationSchema } from "../dtos/inventory.dtos";
 
 const route = Router();
 
-route.use(authMiddleware, adminMiddleware);
-route.post("/category", createCategory);
-route.post("/location", createLocation);
+// User and admin can acces this endpoint
+route.use(authMiddleware);
+route.get("/item", getItems);
+route.get("/item/:itemId", getItem);
+
 route.get("/category", getCategorys);
 route.get("/location", getLocations);
-route.post("/item", uploadImage.single("image"), addNewItemController);
+
+// Only admin can acces this endpoint
+route.use(adminMiddleware);
+route.post("/category", validateDTO(categorySchema), createCategory);
+route.post("/location", validateDTO(locationSchema), createLocation);
+
+route.post("/item", uploadImage.single("image"), validateDTO(itemSchema), createItem);
+route.delete("/item/:itemId", deleteItem);
+route.delete("/item/unit/:unitId", deleteUnit);
+route.patch("/item/unit/:unitId", updateUnit);
 
 export default route;

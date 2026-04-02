@@ -37,7 +37,6 @@ export const authMiddleware = (
     const verifiedToken: any = verifyAccesToken(bearerToken as string);
 
     if (!verifiedToken || verifiedToken == null) {
-      logger.warn("Verify token unsuccesfully procesed");
       return next(
         createError("failed", 401, "Token tidak valid atau sudah kadaluwarsa"),
       );

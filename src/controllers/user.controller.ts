@@ -1,18 +1,16 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../exceptions/async-handler.exception";
-import { validatePayload } from "../utils/validation.util";
-import { UserRequest, userSchema } from "../dtos/user.dto";
 import {
   createNewUser,
   deleteUserById,
   getProfileById,
   getUsersList,
 } from "../services/user.service";
-import { getPayload } from "../utils/auth.util";
+import { getUserFromJWT } from "../utils/auth.util";
+import { UserRequest } from "../dtos/user.dto";
 
 export const createUser = asyncHandler(async (req: Request, res: Response) => {
-  const value: UserRequest = validatePayload(userSchema, req.body, "storeUser");
-  const result = await createNewUser(value);
+  const result = await createNewUser(req.body as UserRequest);
 
   return res.status(200).json({
     status: "success",
@@ -46,7 +44,7 @@ export const getUsers = asyncHandler(async (req: Request, res: Response) => {
 
 export const getProfileUser = asyncHandler(
   async (req: Request, res: Response) => {
-    const currentUser = getPayload(req);
+    const currentUser = getUserFromJWT(req);
     const result = await getProfileById(currentUser.id);
 
     return res.status(200).json({

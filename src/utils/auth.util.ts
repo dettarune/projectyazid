@@ -56,6 +56,6 @@ interface UserPayload {
   role: string;
 }
 
-export const getPayload = (req: AuthRequest): UserPayload => {
+export const getUserFromJWT = (req: AuthRequest): UserPayload => {
   return req.user
 };

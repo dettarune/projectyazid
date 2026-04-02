@@ -29,6 +29,29 @@ export type ItemResponse = {
     imageUrl: string
 }
 
+export type UpdateUnitStatus = {
+    id: string,
+    status: "tersedia" | "dipinjam" | "maintanance",
+}
+
+export type UnitResponse = {
+    id: string,
+    itemUnitCode: string,
+    status: string
+}
+
+export type ItemDetailResponse = {
+    id: string,
+    itemCode: string,
+    name: string,
+    description: string,
+    location: string,
+    category: string,
+    imageUrl: string
+    totalUnit: number,
+    unit: UnitResponse[]
+}
+
 export const categorySchema = Joi.object({
     categoryName: Joi.string().max(20).required().messages({
         "string.empty": "Category name tidak boleh kosong",
@@ -68,4 +91,11 @@ export const itemSchema = Joi.object({
         "number.min": "unitAwal minimal 1",
         "any.required": "unitAwal wajib diisi"
     })
+});
+
+export const unitStatusSchema = Joi.object({
+    status: Joi.string().valid("tersedia", "dipinjam", "maintanance").required().messages({
+      "any.required": `"status" wajib diisi`,
+      "any.only": `"status" harus salah satu dari: tersedia, dipinjam, maintanance`,
+    }),
 });
