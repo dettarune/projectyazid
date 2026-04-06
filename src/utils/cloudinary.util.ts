@@ -34,8 +34,7 @@ export const uploadBufferToCloud = async (
 
 export const destroyImageById = async (publicId: string) => {
   try {
-    const res = await cloudinary.uploader.destroy(publicId);
-    return res;
+    await cloudinary.uploader.destroy(publicId, { invalidate: true });
   } catch (error) {
     logger.error(`Gagal hapus gambar ${publicId}: ${error}`);
   }

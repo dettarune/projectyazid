@@ -18,6 +18,13 @@ export type ItemRequest = {
     image: Buffer,
     unitAwal: number
 };
+export type UpdateItem = {
+    name?: string,
+    description?: string,
+    categoryId?: string,
+    locationId?: string,
+    image?: Buffer,
+};
 
 export type ItemResponse = {
     id: string,
@@ -99,3 +106,21 @@ export const unitStatusSchema = Joi.object({
       "any.only": `"status" harus salah satu dari: tersedia, dipinjam, maintanance`,
     }),
 });
+
+export const updateItemSchema = Joi.object({
+    name: Joi.string().min(3).max(50).messages({
+        "string.empty": "name tidak boleh kosong",
+        "string.min": "name minimal 3 karakter",
+        "string.max": "name maksimal 50 karakter",
+        "any.required": "name wajib diisi"
+    }),
+    description: Joi.string().max(100).allow("", null).messages({
+        "string.max": "description maksimal 100 karakter",
+    }),
+    categoryId: Joi.string().messages({
+        "string.empty": "categoryId tidak boleh kosong",
+    }),
+    locationId: Joi.string().messages({
+        "string.empty": "locationId tidak boleh kosong",
+    }),
+})

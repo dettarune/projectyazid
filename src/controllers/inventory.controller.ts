@@ -3,6 +3,7 @@ import { asyncHandler } from "../exceptions/async-handler.exception";
 import { createError } from "../exceptions/error.exception";
 import {
   ItemRequest,
+  UpdateItem,
 } from "../dtos/inventory.dtos";
 import {
   addNewCategory,
@@ -18,6 +19,7 @@ import {
   deleteLocationById,
   deleteCategoryById,
   addNewUnit,
+  updateItemByid,
 } from "../services/inventory.service";
 
 export const createCategory = asyncHandler(
@@ -189,6 +191,24 @@ export const createUnit = asyncHandler(async (req: Request, res: Response) => {
     status: "success",
     statusCode: 200,
     message: "Berhasil menambah unit baru",
+    data: result
+  });
+})
+
+export const updateItem = asyncHandler(async (req: Request, res: Response) => {
+  const id: string = encodeURIComponent(req.params?.itemId as string);
+  
+  if (!req.body && !req.file) {
+    throw createError('failed', 400, 'Tida ada data yang bisa di update');
+  };
+
+  const payload: UpdateItem = { ...req.body, image: req.file?.buffer};
+  const result = await updateItemByid(id, payload);
+
+  return res.status(200).json({
+    status: "success",
+    statusCode: 200,
+    message: "Berhasil memperbarui barang",
     data: result
   });
 })

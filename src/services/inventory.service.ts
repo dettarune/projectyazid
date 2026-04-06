@@ -7,10 +7,14 @@ import {
   ItemResponse,
   LocationResponse,
   UnitResponse,
+  UpdateItem,
   UpdateUnitStatus,
 } from "../dtos/inventory.dtos";
 import { createError } from "../exceptions/error.exception";
-import { uploadBufferToCloud } from "../utils/cloudinary.util";
+import {
+  destroyImageById,
+  uploadBufferToCloud,
+} from "../utils/cloudinary.util";
 import {
   makeItemCode,
   makeUnitCode,
@@ -337,6 +341,53 @@ export const addNewUnit = async (itemId: string): Promise<UnitResponse> => {
     });
   } catch (err: any) {
     logger.error(`addNewUnit service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const updateItemByid = async (
+  id: string,
+  payload: UpdateItem,
+): Promise<ItemResponse> => {
+  try {
+    const isItemExisit = await prisma.item.findUnique({
+      where: { id },
+      include: { image: true },
+    });
+
+    if (!isItemExisit)
+      throw createError("failed", 404, "Barang tidak ditemukan");
+
+    if (payload.image) {
+      await destroyImageById(isItemExisit.image.imagePublicId);
+      const { publicId, publicUrl } = await uploadBufferToCloud(payload.image);
+      await prisma.image.update({
+        where: { id: isItemExisit.image.id },
+        data: {
+          imagePublicId: publicId,
+          imageUrl: publicUrl,
+        },
+      });
+    }
+
+    const { image, ...other } = payload;
+    const updatedItem = await prisma.item.update({
+      where: { id },
+      data: other,
+      select: {
+        id: true,
+        itemCode: true,
+        name: true,
+        description: true,
+        category: { select: { categoryName: true } },
+        location: { select: { locationName: true } },
+        image: { select: { imageUrl: true } },
+      },
+    });
+
+    return mapItemToResponse(updatedItem);
+  } catch (err: any) {
+    logger.error(`updateUnitById service error: ${err.message}`);
     throw err;
   }
 };

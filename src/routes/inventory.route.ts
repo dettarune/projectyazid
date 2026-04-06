@@ -16,12 +16,14 @@ import {
   deleteLocation,
   deleteCategory,
   createUnit,
+  updateItem,
 } from "../controllers/inventory.controller";
 import { validateDTO } from "../middlewares/validation.middleware";
 import {
   categorySchema,
   itemSchema,
   locationSchema,
+  updateItemSchema,
 } from "../dtos/inventory.dtos";
 
 const route = Router();
@@ -49,6 +51,12 @@ route.post(
   createItem,
 );
 route.delete("/item/:itemId", deleteItem);
+route.patch(
+  "/item/:itemId",
+  uploadImage.single("image"),
+  validateDTO(updateItemSchema),
+  updateItem,
+);
 
 route.post("/item/:itemId/unit", createUnit);
 route.patch("/item/unit/:unitId", updateUnit);
