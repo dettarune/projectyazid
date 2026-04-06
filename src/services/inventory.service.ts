@@ -126,6 +126,7 @@ export const addNewItem = async (
       const units = Array.from({ length: unitAwal }).map((_, i) => ({
         itemId: createdItem.id,
         itemUnitCode: makeUnitCode(itemCode, i + 1),
+        sequence: i + 1,
       }));
       await tx.items_Units.createMany({ data: units });
       return createdItem;
@@ -237,6 +238,105 @@ export const updateUnitStatus = async (
     });
   } catch (err: any) {
     logger.error(`updateUnitStatus service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const deleteLocationById = async (id: string): Promise<string> => {
+  try {
+    const isLocationExist = await prisma.location.findUnique({
+      where: { id },
+      include: { _count: { select: { Items: true } } },
+    });
+
+    if (!isLocationExist)
+      throw createError("failed", 404, "Location tidak ditemukan");
+
+    if (isLocationExist._count.Items > 0) {
+      throw createError(
+        "failed",
+        409,
+        "Location tidak bisa dihapus karena masih digunakan",
+      );
+    }
+
+    const deletedId = await prisma.location.delete({
+      where: { id },
+      select: { locationName: true },
+    });
+    return deletedId.locationName;
+  } catch (err: any) {
+    logger.error(`deleteLocationById service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const deleteCategoryById = async (id: string): Promise<string> => {
+  try {
+    const isCategoryExist = await prisma.category.findUnique({
+      where: { id },
+      include: { _count: { select: { Items: true } } },
+    });
+
+    if (!isCategoryExist)
+      throw createError("failed", 404, "Category tidak ditemukan");
+
+    if (isCategoryExist._count.Items > 0) {
+      throw createError(
+        "failed",
+        409,
+        "Category tidak bisa dihapus karena masih digunakan",
+      );
+    }
+
+    const deletedId = await prisma.category.delete({
+      where: { id },
+      select: { categoryName: true },
+    });
+    return deletedId.categoryName;
+  } catch (err: any) {
+    logger.error(`deleteCategoryById service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const addNewUnit = async (itemId: string): Promise<UnitResponse> => {
+  try {
+    const isItemExist = await prisma.item.findUnique({
+      where: { id: itemId },
+      select: { itemCode: true },
+    });
+
+    if (!isItemExist)
+      throw createError("failed", 404, "Barang tidak ditemukan");
+
+    const lastUnit = await prisma.items_Units.findFirst({
+      where: { itemId },
+      orderBy: {
+        sequence: "desc",
+      },
+      select: {
+        sequence: true,
+      },
+    });
+
+    let nextNumber = lastUnit ? lastUnit.sequence + 1 : 1;
+    const itemUnitCode = makeUnitCode(isItemExist.itemCode, nextNumber);
+
+    return await prisma.items_Units.create({
+      data: {
+        itemId,
+        itemUnitCode,
+        sequence: nextNumber,
+      },
+      select: {
+        id: true,
+        itemUnitCode: true,
+        status: true,
+      },
+    });
+  } catch (err: any) {
+    logger.error(`addNewUnit service error: ${err.message}`);
     throw err;
   }
 };

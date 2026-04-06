@@ -15,6 +15,9 @@ import {
   deleteUnitById,
   updateUnitStatus,
   getAllItem,
+  deleteLocationById,
+  deleteCategoryById,
+  addNewUnit,
 } from "../services/inventory.service";
 
 export const createCategory = asyncHandler(
@@ -153,3 +156,39 @@ export const updateUnit = asyncHandler(async (req: Request, res: Response) => {
     data: result,
   });
 });
+
+export const deleteLocation = asyncHandler(async (req: Request, res: Response) => {
+  const id: string = encodeURIComponent(req.params?.locationId as string);
+  const result = await deleteLocationById(id);
+
+  return res.status(200).json({
+    status: "success",
+    statusCode: 200,
+    message: `Location ${result} berhasil di hapus`,
+    data: null
+  });
+});
+
+export const deleteCategory = asyncHandler(async (req: Request, res: Response) => {
+  const id: string = encodeURIComponent(req.params?.categoryId as string);
+  const result = await deleteCategoryById(id);
+
+  return res.status(200).json({
+    status: "success",
+    statusCode: 200,
+    message: `Category ${result} berhasil di hapus`,
+    data: null
+  });
+});
+
+export const createUnit = asyncHandler(async (req: Request, res: Response) => {
+  const id: string = encodeURIComponent(req.params?.itemId as string);
+  const result = await addNewUnit(id);
+
+  return res.status(200).json({
+    status: "success",
+    statusCode: 200,
+    message: "Berhasil menambah unit baru",
+    data: result
+  });
+})
