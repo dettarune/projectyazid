@@ -11,7 +11,7 @@ export const adminMiddleware = (
   const currentUser = getUserFromJWT(req);
   if (currentUser.role !== "admin") {
     logger.error("Process failed unauthorized role is not admin");
-    next(createError("failed", 401, "Kamu bukan admin"));
+    next(createError("failed", 403, "Kamu bukan admin"));
   }
   next();
 };
