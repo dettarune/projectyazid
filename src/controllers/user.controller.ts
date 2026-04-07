@@ -7,10 +7,10 @@ import {
   getUsersList,
 } from "../services/user.service";
 import { getUserFromJWT } from "../utils/auth.util";
-import { UserRequest } from "../dtos/user.dto";
+import { CreateUserReq } from "../dtos/user.dto";
 
 export const createUser = asyncHandler(async (req: Request, res: Response) => {
-  const result = await createNewUser(req.body as UserRequest);
+  const result = await createNewUser(req.body as CreateUserReq);
 
   return res.status(200).json({
     status: "success",

@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../exceptions/async-handler.exception";
-import { LoginRequest, ResetPassword } from "../dtos/auth.dto";
+import { LoginRequest, ResetPassRequest } from "../dtos/auth.dto";
 import { authLogin, authResetPassword } from "../services/auth.service";
 import { getUserFromJWT } from "../utils/auth.util";
 
@@ -20,7 +20,7 @@ export const resetPassword = asyncHandler(
     const getUserId = getUserFromJWT(req);
 
     const result = await authResetPassword(
-      req.body as ResetPassword,
+      req.body as ResetPassRequest,
       getUserId.id,
     );
 

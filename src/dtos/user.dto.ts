@@ -1,10 +1,12 @@
 import Joi, { ObjectSchema } from "joi";
 
-export type UserRequest = {
+export type UserRole = "user" | "admin";
+
+export type CreateUserReq = {
   username: string;
   email: string;
   phone: string;
-  role: "user" | "admin";
+  role: UserRole;
 };
 
 export type UserResponse = {
@@ -12,7 +14,7 @@ export type UserResponse = {
   username: string;
   email: string;
   phone: string;
-  role: "user" | "admin";
+  role: UserRole;
 };
 
 export const userSchema: ObjectSchema = Joi.object({

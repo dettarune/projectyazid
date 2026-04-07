@@ -1,26 +1,24 @@
-import logger from "../configs/logger.config";
-import prisma from "../configs/prisma-client.config";
+import logger from "../../configs/logger.config";
+import prisma from "../../configs/prisma-client.config";
 import {
   CategoryResponse,
+  CreateItemReq,
   ItemDetailResponse,
-  ItemRequest,
   ItemResponse,
   LocationResponse,
-  UnitResponse,
-  UpdateItem,
-  UpdateUnitStatus,
-} from "../dtos/inventory.dtos";
-import { createError } from "../exceptions/error.exception";
+  UpdateItemReq,
+} from "../../dtos/inventory.dtos";
+import { createError } from "../../exceptions/error.exception";
 import {
   destroyImageById,
   uploadBufferToCloud,
-} from "../utils/cloudinary.util";
+} from "../../utils/cloudinary.util";
 import {
+  generateUnits,
   makeItemCode,
-  makeUnitCode,
   mapItemDetailToResponse,
   mapItemToResponse,
-} from "../utils/inventory.util";
+} from "../../utils/inventory.util";
 
 export const addNewCategory = async (
   categoryName: string,
@@ -84,168 +82,6 @@ export const getAllLocation = async (): Promise<LocationResponse[]> => {
   }
 };
 
-export const addNewItem = async (
-  payload: ItemRequest,
-): Promise<ItemResponse> => {
-  try {
-    const { name, description, categoryId, locationId, unitAwal } = payload;
-
-    const [category, location] = await Promise.all([
-      prisma.category.findUnique({ where: { id: categoryId } }),
-      prisma.location.findUnique({ where: { id: locationId } }),
-    ]);
-
-    if (!category) throw createError("failed", 404, "Category tidak ditemukan");
-    if (!location) throw createError("failed", 404, "Location tidak ditemukan");
-
-    const { publicId, publicUrl } = await uploadBufferToCloud(payload.image);
-    const itemCode = makeItemCode(name);
-
-    const item = await prisma.$transaction(async (tx) => {
-      const imageRecord = await tx.image.create({
-        data: {
-          imagePublicId: publicId,
-          imageUrl: publicUrl,
-        },
-      });
-      const createdItem = await tx.item.create({
-        data: {
-          itemCode,
-          name,
-          description,
-          categoryId,
-          locationId,
-          imageId: imageRecord.id,
-        },
-        select: {
-          id: true,
-          itemCode: true,
-          name: true,
-          description: true,
-          category: { select: { categoryName: true } },
-          location: { select: { locationName: true } },
-          image: { select: { imageUrl: true } },
-        },
-      });
-      const units = Array.from({ length: unitAwal }).map((_, i) => ({
-        itemId: createdItem.id,
-        itemUnitCode: makeUnitCode(itemCode, i + 1),
-        sequence: i + 1,
-      }));
-      await tx.items_Units.createMany({ data: units });
-      return createdItem;
-    });
-
-    return mapItemToResponse(item);
-  } catch (err: any) {
-    logger.error(`addNewItem service error ${err.message}`);
-    throw err;
-  }
-};
-
-export const getAllItem = async (): Promise<ItemResponse[]> => {
-  try {
-    const items = await prisma.item.findMany({
-      select: {
-        id: true,
-        itemCode: true,
-        name: true,
-        description: true,
-        image: { select: { imageUrl: true } },
-        category: { select: { categoryName: true } },
-        location: { select: { locationName: true } },
-      },
-    });
-    return items.map(mapItemToResponse);
-  } catch (err: any) {
-    logger.error(`getAllItem service error: ${err.message}`);
-    throw err;
-  }
-};
-
-export const getItemById = async (id: string): Promise<ItemDetailResponse> => {
-  try {
-    const isItemExist = await prisma.item.findFirst({
-      where: { id },
-      select: {
-        id: true,
-        itemCode: true,
-        name: true,
-        description: true,
-        location: { select: { locationName: true } },
-        category: { select: { categoryName: true } },
-        image: { select: { imageUrl: true } },
-        Items_Units: { select: { id: true, itemUnitCode: true, status: true } },
-        _count: { select: { Items_Units: true } },
-      },
-    });
-
-    if (!isItemExist)
-      throw createError("failed", 404, "Barang tidak ditemukan");
-
-    return mapItemDetailToResponse(isItemExist);
-  } catch (err: any) {
-    logger.error(`getItemById service error: ${err.message}`);
-    throw err;
-  }
-};
-
-export const deleteItemById = async (id: string): Promise<string> => {
-  try {
-    const isItemExist = await prisma.item.findUnique({ where: { id } });
-
-    if (!isItemExist)
-      throw createError("failed", 404, "Barang tidak ditemukan");
-
-    const deletedItem = await prisma.item.delete({
-      where: { id },
-      select: { name: true },
-    });
-    return deletedItem.name;
-  } catch (err: any) {
-    logger.error(`deleteItemById service error: ${err.message}`);
-    throw err;
-  }
-};
-
-export const deleteUnitById = async (id: string): Promise<string> => {
-  try {
-    const isUnitExist = await prisma.items_Units.findUnique({ where: { id } });
-
-    if (!isUnitExist) throw createError("failed", 404, "Unit tidak ditemukan");
-
-    const deletedUnit = await prisma.items_Units.delete({
-      where: { id },
-      select: { itemUnitCode: true },
-    });
-    return deletedUnit.itemUnitCode;
-  } catch (err: any) {
-    logger.error(`deleteUnitById service error: ${err.message}`);
-    throw err;
-  }
-};
-
-export const updateUnitStatus = async (
-  payload: UpdateUnitStatus,
-): Promise<UnitResponse> => {
-  try {
-    const isUnitExist = await prisma.items_Units.findUnique({
-      where: { id: payload.id },
-    });
-
-    if (!isUnitExist) throw createError("failed", 404, "Unit tidak ditemukan");
-
-    return await prisma.items_Units.update({
-      where: { id: payload.id },
-      data: { status: payload.status },
-      select: { id: true, itemUnitCode: true, status: true },
-    });
-  } catch (err: any) {
-    logger.error(`updateUnitStatus service error: ${err.message}`);
-    throw err;
-  }
-};
-
 export const deleteLocationById = async (id: string): Promise<string> => {
   try {
     const isLocationExist = await prisma.location.findUnique({
@@ -304,50 +140,112 @@ export const deleteCategoryById = async (id: string): Promise<string> => {
   }
 };
 
-export const addNewUnit = async (itemId: string): Promise<UnitResponse> => {
+export const addNewItem = async (
+  payload: CreateItemReq,
+): Promise<ItemResponse> => {
   try {
-    const isItemExist = await prisma.item.findUnique({
-      where: { id: itemId },
-      select: { itemCode: true },
+    const { name, description, categoryId, locationId, initialStock } = payload;
+
+    const [category, location] = await Promise.all([
+      prisma.category.findUnique({ where: { id: categoryId } }),
+      prisma.location.findUnique({ where: { id: locationId } }),
+    ]);
+
+    if (!category) throw createError("failed", 404, "Category tidak ditemukan");
+    if (!location) throw createError("failed", 404, "Location tidak ditemukan");
+
+    const { publicId, publicUrl } = await uploadBufferToCloud(payload.image);
+    const itemCode = makeItemCode(name);
+
+    const item = await prisma.$transaction(async (tx) => {
+      const imageRecord = await tx.image.create({
+        data: {
+          imagePublicId: publicId,
+          imageUrl: publicUrl,
+        },
+      });
+      const createdItem = await tx.item.create({
+        data: {
+          itemCode,
+          name,
+          description,
+          categoryId,
+          locationId,
+          imageId: imageRecord.id,
+        },
+        select: {
+          id: true,
+          itemCode: true,
+          name: true,
+          description: true,
+          category: { select: { id: true, categoryName: true } },
+          location: { select: { id: true, locationName: true } },
+          image: { select: { imageUrl: true } },
+        },
+      });
+      const units = generateUnits(createdItem.id, itemCode, initialStock);
+      await tx.items_Units.createMany({ data: units });
+      return createdItem;
+    });
+
+    return item;
+  } catch (err: any) {
+    logger.error(`addNewItem service error ${err.message}`);
+    throw err;
+  }
+};
+
+export const getAllItem = async (): Promise<ItemResponse[]> => {
+  try {
+    const items = await prisma.item.findMany({
+      select: {
+        id: true,
+        itemCode: true,
+        name: true,
+        description: true,
+        category: { select: { id: true, categoryName: true } },
+        location: { select: { id: true, locationName: true } },
+        image: { select: { imageUrl: true } },
+      },
+    });
+    return items;
+  } catch (err: any) {
+    logger.error(`getAllItem service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const getItemById = async (id: string): Promise<ItemDetailResponse> => {
+  try {
+    const isItemExist = await prisma.item.findFirst({
+      where: { id },
+      select: {
+        id: true,
+        itemCode: true,
+        name: true,
+        description: true,
+        location: { select: { locationName: true } },
+        category: { select: { categoryName: true } },
+        image: { select: { imageUrl: true } },
+        Items_Units: { select: { id: true, itemUnitCode: true, status: true } },
+        _count: { select: { Items_Units: true } },
+      },
     });
 
     if (!isItemExist)
       throw createError("failed", 404, "Barang tidak ditemukan");
+    console.log(isItemExist);
 
-    const lastUnit = await prisma.items_Units.findFirst({
-      where: { itemId },
-      orderBy: {
-        sequence: "desc",
-      },
-      select: {
-        sequence: true,
-      },
-    });
-
-    let nextNumber = lastUnit ? lastUnit.sequence + 1 : 1;
-    const itemUnitCode = makeUnitCode(isItemExist.itemCode, nextNumber);
-
-    return await prisma.items_Units.create({
-      data: {
-        itemId,
-        itemUnitCode,
-        sequence: nextNumber,
-      },
-      select: {
-        id: true,
-        itemUnitCode: true,
-        status: true,
-      },
-    });
+    return mapItemDetailToResponse(isItemExist);
   } catch (err: any) {
-    logger.error(`addNewUnit service error: ${err.message}`);
+    logger.error(`getItemById service error: ${err.message}`);
     throw err;
   }
 };
 
 export const updateItemByid = async (
   id: string,
-  payload: UpdateItem,
+  payload: UpdateItemReq,
 ): Promise<ItemResponse> => {
   try {
     const isItemExisit = await prisma.item.findUnique({
@@ -388,6 +286,24 @@ export const updateItemByid = async (
     return mapItemToResponse(updatedItem);
   } catch (err: any) {
     logger.error(`updateUnitById service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const deleteItemById = async (id: string): Promise<string> => {
+  try {
+    const isItemExist = await prisma.item.findUnique({ where: { id } });
+
+    if (!isItemExist)
+      throw createError("failed", 404, "Barang tidak ditemukan");
+
+    const deletedItem = await prisma.item.delete({
+      where: { id },
+      select: { name: true },
+    });
+    return deletedItem.name;
+  } catch (err: any) {
+    logger.error(`deleteItemById service error: ${err.message}`);
     throw err;
   }
 };

@@ -2,8 +2,8 @@ import { Request, Response } from "express";
 import { asyncHandler } from "../exceptions/async-handler.exception";
 import { createError } from "../exceptions/error.exception";
 import {
-  ItemRequest,
-  UpdateItem,
+  CreateItemReq,
+  UpdateItemReq,
 } from "../dtos/inventory.dtos";
 import {
   addNewCategory,
@@ -13,14 +13,12 @@ import {
   addNewItem,
   getItemById,
   deleteItemById,
-  deleteUnitById,
-  updateUnitStatus,
   getAllItem,
   deleteLocationById,
   deleteCategoryById,
-  addNewUnit,
   updateItemByid,
-} from "../services/inventory.service";
+} from "../services/inventory/item.service";
+import { addNewUnit, deleteUnitById, updateUnitStatus } from "../services/inventory/unit.service";
 
 export const createCategory = asyncHandler(
   async (req: Request, res: Response) => {
@@ -78,12 +76,36 @@ export const getLocations = asyncHandler(
   },
 );
 
+export const deleteLocation = asyncHandler(async (req: Request, res: Response) => {
+  const id: string = encodeURIComponent(req.params?.locationId as string);
+  const result = await deleteLocationById(id);
+
+  return res.status(200).json({
+    status: "success",
+    statusCode: 200,
+    message: `Location ${result} berhasil di hapus`,
+    data: null
+  });
+});
+
+export const deleteCategory = asyncHandler(async (req: Request, res: Response) => {
+  const id: string = encodeURIComponent(req.params?.categoryId as string);
+  const result = await deleteCategoryById(id);
+
+  return res.status(200).json({
+    status: "success",
+    statusCode: 200,
+    message: `Category ${result} berhasil di hapus`,
+    data: null
+  });
+});
+
 export const createItem = asyncHandler(async (req: Request, res: Response) => {
   const file = req.file;
   if (!file || !file.buffer)
     throw createError("failed", 400, "File image wajib diupload");
 
-  const payload: ItemRequest = {
+  const payload: CreateItemReq = {
     ...req.body,
     image: file.buffer,
   };
@@ -121,6 +143,24 @@ export const getItem = asyncHandler(async (req: Request, res: Response) => {
   });
 })
 
+export const updateItem = asyncHandler(async (req: Request, res: Response) => {
+  const id: string = encodeURIComponent(req.params?.itemId as string);
+  
+  if (!req.body && !req.file) {
+    throw createError('failed', 400, 'Tida ada data yang bisa di update');
+  };
+
+  const payload: UpdateItemReq = { ...req.body, image: req.file?.buffer};
+  const result = await updateItemByid(id, payload);
+
+  return res.status(200).json({
+    status: "success",
+    statusCode: 200,
+    message: "Berhasil memperbarui barang",
+    data: result
+  });
+})
+
 export const deleteItem = asyncHandler(async (req: Request, res: Response) => {
   const id: string = encodeURIComponent(req.params?.itemId as string);
   const result = await deleteItemById(id);
@@ -132,6 +172,18 @@ export const deleteItem = asyncHandler(async (req: Request, res: Response) => {
     data: null,
   });
 });
+
+export const createUnit = asyncHandler(async (req: Request, res: Response) => {
+  const id: string = encodeURIComponent(req.params?.itemId as string);
+  const result = await addNewUnit(id);
+
+  return res.status(200).json({
+    status: "success",
+    statusCode: 200,
+    message: "Berhasil menambah unit baru",
+    data: result
+  });
+})
 
 export const deleteUnit = asyncHandler(async (req: Request, res: Response) => {
   const id: string = encodeURIComponent(req.params?.unitId as string);
@@ -158,57 +210,3 @@ export const updateUnit = asyncHandler(async (req: Request, res: Response) => {
     data: result,
   });
 });
-
-export const deleteLocation = asyncHandler(async (req: Request, res: Response) => {
-  const id: string = encodeURIComponent(req.params?.locationId as string);
-  const result = await deleteLocationById(id);
-
-  return res.status(200).json({
-    status: "success",
-    statusCode: 200,
-    message: `Location ${result} berhasil di hapus`,
-    data: null
-  });
-});
-
-export const deleteCategory = asyncHandler(async (req: Request, res: Response) => {
-  const id: string = encodeURIComponent(req.params?.categoryId as string);
-  const result = await deleteCategoryById(id);
-
-  return res.status(200).json({
-    status: "success",
-    statusCode: 200,
-    message: `Category ${result} berhasil di hapus`,
-    data: null
-  });
-});
-
-export const createUnit = asyncHandler(async (req: Request, res: Response) => {
-  const id: string = encodeURIComponent(req.params?.itemId as string);
-  const result = await addNewUnit(id);
-
-  return res.status(200).json({
-    status: "success",
-    statusCode: 200,
-    message: "Berhasil menambah unit baru",
-    data: result
-  });
-})
-
-export const updateItem = asyncHandler(async (req: Request, res: Response) => {
-  const id: string = encodeURIComponent(req.params?.itemId as string);
-  
-  if (!req.body && !req.file) {
-    throw createError('failed', 400, 'Tida ada data yang bisa di update');
-  };
-
-  const payload: UpdateItem = { ...req.body, image: req.file?.buffer};
-  const result = await updateItemByid(id, payload);
-
-  return res.status(200).json({
-    status: "success",
-    statusCode: 200,
-    message: "Berhasil memperbarui barang",
-    data: result
-  });
-})

@@ -16,23 +16,33 @@ export const mapItemToResponse = (item: any): ItemResponse => ({
   itemCode: item.itemCode,
   name: item.name,
   description: item.description,
-  imageUrl: item.image.imageUrl,
+  image: item.image.imageUrl,
   category: item.category.categoryName,
-  location: item.location.locationName
+  location: item.location.locationName,
 });
 
-export const mapItemDetailToResponse = (
-  item: any
-): ItemDetailResponse => {
+export const mapItemDetailToResponse = (item: any): ItemDetailResponse => {
   return {
     id: item.id,
     itemCode: item.itemCode,
     name: item.name,
     description: item.description,
-    location: item.location.locationName,
-    category: item.category.categoryName,
-    imageUrl: item.image.imageUrl,
+    location: item.location,
+    category: item.category,
+    image: item.image,
     unit: item.Items_Units,
     totalUnit: item._count.Items_Units,
   };
+};
+
+export const generateUnits = (
+  itemId: string,
+  itemCode: string,
+  length: number,
+) => {
+  return Array.from({ length }).map((_, i) => ({
+    itemId,
+    itemUnitCode: makeUnitCode(itemCode, i + 1),
+    sequence: i + 1,
+  }));
 };

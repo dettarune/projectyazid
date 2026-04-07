@@ -10,6 +10,11 @@ export type LoginResponse = {
   role: "user" | "admin";
 };
 
+export type ResetPassRequest = {
+    passwordLama: string,
+    passwordBaru: string
+};
+
 export const loginSchema: ObjectSchema = Joi.object({
     username: Joi.string().min(3).max(20).required().messages({
         "string.min": "Username minimal 3 karakter",
@@ -22,11 +27,6 @@ export const loginSchema: ObjectSchema = Joi.object({
         "any.required": "Password wajib diisi"
     })
 });
-
-export type ResetPassword = {
-    passwordLama: string,
-    passwordBaru: string
-};
 
 export const resetPasswordSchema: ObjectSchema = Joi.object({
     passwordLama: Joi.string().required().messages({

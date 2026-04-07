@@ -1,11 +1,17 @@
 import logger from "../configs/logger.config";
 import prisma from "../configs/prisma-client.config";
-import { LoginRequest, LoginResponse, ResetPassword } from "../dtos/auth.dto";
+import {
+  LoginRequest,
+  LoginResponse,
+  ResetPassRequest,
+} from "../dtos/auth.dto";
 import { createError } from "../exceptions/error.exception";
 import { createAccesToken } from "../utils/auth.util";
 import { hashPassword, verifyHash } from "../utils/hash.util";
 
-export const authLogin = async (payload: LoginRequest): Promise<LoginResponse> => {
+export const authLogin = async (
+  payload: LoginRequest,
+): Promise<LoginResponse> => {
   try {
     const { username, password } = payload;
 
@@ -42,7 +48,7 @@ export const authLogin = async (payload: LoginRequest): Promise<LoginResponse> =
 };
 
 export const authResetPassword = async (
-  payload: ResetPassword,
+  payload: ResetPassRequest,
   userId: string,
 ): Promise<string> => {
   try {
