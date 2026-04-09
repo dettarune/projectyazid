@@ -1,0 +1,92 @@
+import logger from "../configs/logger.config";
+import prisma from "../configs/prisma-client.config";
+import { LoanRequest, LoanResponse } from "../dtos/loan.dto";
+import { createError } from "../exceptions/error.exception";
+import { getLoanStatus, makeLoanCode } from "../utils/loan.util";
+
+export const recordLoan = async (
+  payload: LoanRequest,
+): Promise<LoanResponse> => {
+  try {
+    const isUnitBorrowed = await prisma.items_Units.findUnique({
+      where: {
+        id: payload.unitId,
+      },
+      select: {
+        status: true,
+      },
+    });
+
+    if (!isUnitBorrowed)
+      throw createError("failed", 400, "Unit barang tidak ditemukan");
+
+    if (isUnitBorrowed.status == "dipinjam") {
+      throw createError("failed", 409, "Unit sedang dipinjam");
+    }
+
+    const loan = await prisma.loan.create({
+      data: {
+        ...payload,
+        loanCode: makeLoanCode(),
+      },
+      select: {
+        id: true,
+        loanCode: true,
+        user: {
+          select: { username: true, phone: true },
+        },
+        unit: {
+          select: {
+            itemUnitCode: true,
+            item: { select: { name: true } },
+          },
+        },
+        borrowedDate: true,
+        returnDate: true,
+        status: true,
+      },
+    });
+
+    return {
+      ...loan,
+      borrowedDate: loan.borrowedDate.toISOString(),
+      returnDate: loan.returnDate.toISOString(),
+    };
+  } catch (err: any) {
+    logger.error(`recordLoan service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const getAllLoanRecord = async (): Promise<LoanResponse[]> => {
+  try {
+    const loans = await prisma.loan.findMany({
+      select: {
+        id: true,
+        loanCode: true,
+        user: {
+          select: { username: true, phone: true },
+        },
+        unit: {
+          select: {
+            itemUnitCode: true,
+            item: { select: { name: true } },
+          },
+        },
+        borrowedDate: true,
+        returnDate: true,
+        status: true,
+      },
+    });
+
+    return loans.map((l) => ({
+      ...l,
+      borrowedDate: l.borrowedDate.toISOString(),
+      returnDate: l.returnDate.toISOString(),
+      status: getLoanStatus({ status: l.status, returnDate: l.returnDate }),
+    }));
+  } catch (err: any) {
+    logger.error(`getAllLoanRecord service error: ${err.message}`);
+    throw err;
+  }
+};

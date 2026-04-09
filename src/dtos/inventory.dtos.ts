@@ -98,7 +98,7 @@ export const itemSchema = Joi.object({
     "string.empty": "locationId tidak boleh kosong",
     "any.required": "locationId wajib diisi",
   }),
-  unitAwal: Joi.number().integer().min(1).required().messages({
+  initialStock: Joi.number().integer().min(1).required().messages({
     "number.base": "unitAwal harus angka",
     "number.min": "unitAwal minimal 1",
     "any.required": "unitAwal wajib diisi",

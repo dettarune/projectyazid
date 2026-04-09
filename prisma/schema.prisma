@@ -27,6 +27,8 @@ model User {
   role       UserRole @default(user)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
+
+  Loan Loan[]
 }
 
 model Item {
@@ -91,4 +93,29 @@ model Items_Units {
   updated_at   DateTime   @updatedAt
 
   item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  Loan Loan[]
+}
+
+enum LoanStatus {
+  pending
+  dipinjam
+  ditolak
+  dikembalikan
+}
+
+model Loan {
+  id           String     @id @default(uuid())
+  unitId       String
+  userId       String
+  loanCode     String     @unique
+  borrowedDate DateTime
+  returnDate   DateTime
+  purpose      String
+  status       LoanStatus @default(pending)
+  created_at   DateTime   @default(now())
+  updated_at   DateTime   @updatedAt
+
+  unit Items_Units @relation(fields: [unitId], references: [id])
+  user User        @relation(fields: [userId], references: [id])
 }

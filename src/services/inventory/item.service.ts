@@ -184,6 +184,7 @@ export const addNewItem = async (
         },
       });
       const units = generateUnits(createdItem.id, itemCode, initialStock);
+      console.log(units);
       await tx.items_Units.createMany({ data: units });
       return createdItem;
     });
