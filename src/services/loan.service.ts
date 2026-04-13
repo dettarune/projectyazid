@@ -49,8 +49,8 @@ export const recordLoan = async (
 
     return {
       ...loan,
-      borrowedDate: loan.borrowedDate.toISOString(),
-      returnDate: loan.returnDate.toISOString(),
+      borrowedDate: loan.borrowedDate.toLocaleDateString(),
+      returnDate: loan.returnDate.toLocaleDateString(),
     };
   } catch (err: any) {
     logger.error(`recordLoan service error: ${err.message}`);
@@ -81,8 +81,8 @@ export const getAllLoanRecord = async (): Promise<LoanResponse[]> => {
 
     return loans.map((l) => ({
       ...l,
-      borrowedDate: l.borrowedDate.toISOString(),
-      returnDate: l.returnDate.toISOString(),
+      borrowedDate: l.borrowedDate.toLocaleDateString(),
+      returnDate: l.returnDate.toLocaleDateString(),
       status: getLoanStatus({ status: l.status, returnDate: l.returnDate }),
     }));
   } catch (err: any) {

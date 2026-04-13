@@ -2,13 +2,23 @@ import Joi from "joi";
 
 export type CategoryResponse = {
   id: string;
-  categoryName: string;
+  categoryName: string
 };
 
 export type LocationResponse = {
   id: string;
-  locationName: string;
+  locationName: string
 };
+
+export type PutCategoryReq = {
+  id: string,
+  categoryName: string,
+}
+
+export type PutLocationReq = {
+  id: string,
+  locationName: string,
+}
 
 export type CreateItemReq = {
   name: string;
@@ -51,11 +61,6 @@ export type UpdateItemReq = {
   categoryId?: string;
   locationId?: string;
   image?: Buffer;
-};
-
-export type UpdateUnitReq = {
-  id: string;
-  status: "tersedia" | "dipinjam" | "maintanance";
 };
 
 export type UnitResponse = {

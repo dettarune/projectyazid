@@ -8,15 +8,12 @@ import {
   getCategorys,
   getLocations,
   getItems,
-  deleteItem,
-  deleteUnit,
-  updateUnit,
   createItem,
   getItem,
-  deleteLocation,
-  deleteCategory,
   createUnit,
   updateItem,
+  updateCategory,
+  updateLocation,
 } from "../controllers/inventory.controller";
 import { validateDTO } from "../middlewares/validation.middleware";
 import {
@@ -39,10 +36,18 @@ route.get("/location", getLocations);
 route.use(adminMiddleware);
 
 route.post("/category", validateDTO(categorySchema), createCategory);
-route.delete("/category/:categoryId", deleteCategory);
+route.patch(
+  "/category/:categoryId",
+  validateDTO(categorySchema),
+  updateCategory,
+);
 
 route.post("/location", validateDTO(locationSchema), createLocation);
-route.delete("/location/:locationId", deleteLocation);
+route.patch(
+  "/location/:locationId",
+  validateDTO(locationSchema),
+  updateLocation,
+);
 
 route.post(
   "/item",
@@ -50,7 +55,6 @@ route.post(
   validateDTO(itemSchema),
   createItem,
 );
-route.delete("/item/:itemId", deleteItem);
 route.patch(
   "/item/:itemId",
   uploadImage.single("image"),
@@ -59,7 +63,5 @@ route.patch(
 );
 
 route.post("/item/:itemId/unit", createUnit);
-route.patch("/item/unit/:unitId", updateUnit);
-route.delete("/item/unit/:unitId", deleteUnit);
 
 export default route;

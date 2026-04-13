@@ -39,6 +39,7 @@ model Item {
   imageId     String   @unique
   categoryId  String
   locationId  String
+  isAvalible  Boolean  @default(true)
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
 
@@ -79,8 +80,9 @@ model Location {
 
 enum UnitStatus {
   tersedia
+  dibooking
   dipinjam
-  maintanance
+  perbaikan
 }
 
 model Items_Units {
@@ -89,6 +91,7 @@ model Items_Units {
   itemUnitCode String     @unique
   status       UnitStatus @default(tersedia)
   sequence     Int        @default(1)
+  isAvalible   Boolean    @default(true)
   created_at   DateTime   @default(now())
   updated_at   DateTime   @updatedAt
 
@@ -100,8 +103,8 @@ model Items_Units {
 enum LoanStatus {
   pending
   dipinjam
-  ditolak
   dikembalikan
+  ditolak
 }
 
 model Loan {

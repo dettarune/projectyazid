@@ -6,6 +6,8 @@ import {
   ItemDetailResponse,
   ItemResponse,
   LocationResponse,
+  PutCategoryReq,
+  PutLocationReq,
   UpdateItemReq,
 } from "../../dtos/inventory.dtos";
 import { createError } from "../../exceptions/error.exception";
@@ -82,60 +84,46 @@ export const getAllLocation = async (): Promise<LocationResponse[]> => {
   }
 };
 
-export const deleteLocationById = async (id: string): Promise<string> => {
-  try {
-    const isLocationExist = await prisma.location.findUnique({
-      where: { id },
-      include: { _count: { select: { Items: true } } },
-    });
-
-    if (!isLocationExist)
-      throw createError("failed", 404, "Location tidak ditemukan");
-
-    if (isLocationExist._count.Items > 0) {
-      throw createError(
-        "failed",
-        409,
-        "Location tidak bisa dihapus karena masih digunakan",
-      );
-    }
-
-    const deletedId = await prisma.location.delete({
-      where: { id },
-      select: { locationName: true },
-    });
-    return deletedId.locationName;
-  } catch (err: any) {
-    logger.error(`deleteLocationById service error: ${err.message}`);
-    throw err;
-  }
-};
-
-export const deleteCategoryById = async (id: string): Promise<string> => {
+export const updateCategoryById = async (
+  payload: PutCategoryReq,
+): Promise<CategoryResponse> => {
   try {
     const isCategoryExist = await prisma.category.findUnique({
-      where: { id },
-      include: { _count: { select: { Items: true } } },
+      where: { id: payload.id },
     });
 
     if (!isCategoryExist)
       throw createError("failed", 404, "Category tidak ditemukan");
 
-    if (isCategoryExist._count.Items > 0) {
-      throw createError(
-        "failed",
-        409,
-        "Category tidak bisa dihapus karena masih digunakan",
-      );
-    }
-
-    const deletedId = await prisma.category.delete({
-      where: { id },
-      select: { categoryName: true },
+    return await prisma.category.update({
+      where: { id: payload.id },
+      data: { categoryName: payload.categoryName },
+      select: { id: true, categoryName: true },
     });
-    return deletedId.categoryName;
   } catch (err: any) {
-    logger.error(`deleteCategoryById service error: ${err.message}`);
+    logger.error(`updateCategoryById service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const updateLocationById = async (
+  payload: PutLocationReq,
+): Promise<LocationResponse> => {
+  try {
+    const isLocationExist = await prisma.location.findUnique({
+      where: { id: payload.id },
+    });
+
+    if (!isLocationExist)
+      throw createError("failed", 404, "Location tidak ditemukan");
+
+    return await prisma.location.update({
+      where: { id: payload.id },
+      data: { locationName: payload.locationName },
+      select: { id: true, locationName: true },
+    });
+  } catch (err: any) {
+    logger.error(`updateLocationById service error: ${err.message}`);
     throw err;
   }
 };
@@ -207,6 +195,9 @@ export const getAllItem = async (): Promise<ItemResponse[]> => {
         category: { select: { id: true, categoryName: true } },
         location: { select: { id: true, locationName: true } },
         image: { select: { imageUrl: true } },
+      },
+      orderBy: {
+        created_at: "desc",
       },
     });
     return items;
@@ -287,24 +278,6 @@ export const updateItemByid = async (
     return mapItemToResponse(updatedItem);
   } catch (err: any) {
     logger.error(`updateUnitById service error: ${err.message}`);
-    throw err;
-  }
-};
-
-export const deleteItemById = async (id: string): Promise<string> => {
-  try {
-    const isItemExist = await prisma.item.findUnique({ where: { id } });
-
-    if (!isItemExist)
-      throw createError("failed", 404, "Barang tidak ditemukan");
-
-    const deletedItem = await prisma.item.delete({
-      where: { id },
-      select: { name: true },
-    });
-    return deletedItem.name;
-  } catch (err: any) {
-    logger.error(`deleteItemById service error: ${err.message}`);
     throw err;
   }
 };
