@@ -14,12 +14,14 @@ import {
   updateItem,
   updateCategory,
   updateLocation,
+  updateItemAvalible,
 } from "../controllers/inventory.controller";
 import { validateDTO } from "../middlewares/validation.middleware";
 import {
   categorySchema,
   itemSchema,
   locationSchema,
+  putItemAvalibleSchema,
   updateItemSchema,
 } from "../dtos/inventory.dtos";
 
@@ -60,6 +62,11 @@ route.patch(
   uploadImage.single("image"),
   validateDTO(updateItemSchema),
   updateItem,
+);
+route.patch(
+  "/item/:itemId/availability",
+  validateDTO(putItemAvalibleSchema),
+  updateItemAvalible,
 );
 
 route.post("/item/:itemId/unit", createUnit);

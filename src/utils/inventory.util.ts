@@ -16,6 +16,7 @@ export const mapItemToResponse = (item: any): ItemResponse => ({
   itemCode: item.itemCode,
   name: item.name,
   description: item.description,
+  isAvalible: item.isAvalible,
   image: item.image.imageUrl,
   category: item.category.categoryName,
   location: item.location.locationName,
@@ -30,7 +31,11 @@ export const mapItemDetailToResponse = (item: any): ItemDetailResponse => {
     location: item.location,
     category: item.category,
     image: item.image,
-    unit: item.Items_Units,
+    unit: item.Items_Units.map((unit: any) => ({
+      id: unit.id,
+      itemUnitCode: unit.itemUnitCode,
+      status: getUnitStatus(unit),
+    })),
     totalUnit: item._count.Items_Units,
   };
 };
@@ -45,4 +50,11 @@ export const generateUnits = (
     itemUnitCode: makeUnitCode(itemCode, i + 1),
     sequence: i + 1,
   }));
+};
+
+export const getUnitStatus = (unit: any): string => {
+  if (unit.isAvalible != true) {
+    return "tidak tersedia";
+  }
+  return unit.status;
 };

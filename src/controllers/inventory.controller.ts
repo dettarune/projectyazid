@@ -4,6 +4,7 @@ import { createError } from "../exceptions/error.exception";
 import {
   CreateItemReq,
   PutCategoryReq,
+  PutItemAvalibleDTO,
   PutLocationReq,
   UpdateItemReq,
 } from "../dtos/inventory.dtos";
@@ -18,8 +19,12 @@ import {
   updateItemByid,
   updateCategoryById,
   updateLocationById,
+  putItemAvalibleById,
 } from "../services/inventory/item.service";
 import { addNewUnit } from "../services/inventory/unit.service";
+import logger from "../configs/logger.config";
+import { getUserFromJWT } from "../utils/auth.util";
+import { UserRole } from "@prisma/client";
 
 export const createCategory = asyncHandler(
   async (req: Request, res: Response) => {
@@ -132,7 +137,8 @@ export const createItem = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getItems = asyncHandler(async (req: Request, res: Response) => {
-  const result = await getAllItem();
+  const { role } = getUserFromJWT(req);
+  const result = await getAllItem(role as UserRole);
 
   return res.status(200).json({
     status: "success",
@@ -183,3 +189,21 @@ export const createUnit = asyncHandler(async (req: Request, res: Response) => {
     data: result,
   });
 });
+
+export const updateItemAvalible = asyncHandler(
+  async (req: Request, res: Response) => {
+    const payload: PutItemAvalibleDTO = {
+      id: encodeURIComponent(req.params.itemId as string),
+      isAvalible: req.body.isAvalible,
+    };
+    logger.debug(`payload: ${JSON.stringify(payload)}`);
+
+    const result = await putItemAvalibleById(payload);
+    return res.status(200).json({
+      status: "success",
+      statusCode: 200,
+      message: `Barang berhasil di ${result.isAvalible ? "aktifkan" : "non aktifkan"}`,
+      data: result,
+    });
+  },
+);

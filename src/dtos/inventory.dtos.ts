@@ -38,6 +38,7 @@ export type ItemResponse = {
   itemCode: string;
   name: string;
   description: string;
+  isAvalible: boolean;
   category: CategoryResponse;
   location: LocationResponse;
   image: ImageResponse;
@@ -68,6 +69,11 @@ export type UnitResponse = {
   itemUnitCode: string;
   status: string;
 };
+
+export type PutItemAvalibleDTO = {
+  id: string;
+  isAvalible: boolean;
+}
 
 export const categorySchema = Joi.object({
   categoryName: Joi.string().max(20).required().messages({
@@ -137,3 +143,10 @@ export const updateItemSchema = Joi.object({
     "string.empty": "locationId tidak boleh kosong",
   }),
 });
+
+export const putItemAvalibleSchema = Joi.object({
+  isAvalible: Joi.boolean().required().messages({
+    "boolean.base": "isAvalible harus boolean",
+    "any.required": "isAvalible wajib diisi",
+  }),
+})

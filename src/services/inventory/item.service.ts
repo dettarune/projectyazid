@@ -7,9 +7,11 @@ import {
   ItemResponse,
   LocationResponse,
   PutCategoryReq,
+  PutItemAvalibleDTO,
   PutLocationReq,
   UpdateItemReq,
 } from "../../dtos/inventory.dtos";
+import { UserRole } from "../../dtos/user.dto";
 import { createError } from "../../exceptions/error.exception";
 import {
   destroyImageById,
@@ -166,13 +168,13 @@ export const addNewItem = async (
           itemCode: true,
           name: true,
           description: true,
+          isAvalible: true,
           category: { select: { id: true, categoryName: true } },
           location: { select: { id: true, locationName: true } },
           image: { select: { imageUrl: true } },
         },
       });
       const units = generateUnits(createdItem.id, itemCode, initialStock);
-      console.log(units);
       await tx.items_Units.createMany({ data: units });
       return createdItem;
     });
@@ -184,14 +186,18 @@ export const addNewItem = async (
   }
 };
 
-export const getAllItem = async (): Promise<ItemResponse[]> => {
+export const getAllItem = async (role: UserRole): Promise<ItemResponse[]> => {
   try {
     const items = await prisma.item.findMany({
+      where: {
+        ...(role !== "admin" && { isAvalible: true }),
+      },
       select: {
         id: true,
         itemCode: true,
         name: true,
         description: true,
+        isAvalible: true,
         category: { select: { id: true, categoryName: true } },
         location: { select: { id: true, locationName: true } },
         image: { select: { imageUrl: true } },
@@ -219,7 +225,14 @@ export const getItemById = async (id: string): Promise<ItemDetailResponse> => {
         location: { select: { locationName: true } },
         category: { select: { categoryName: true } },
         image: { select: { imageUrl: true } },
-        Items_Units: { select: { id: true, itemUnitCode: true, status: true } },
+        Items_Units: {
+          select: {
+            id: true,
+            itemUnitCode: true,
+            status: true,
+            isAvalible: true,
+          },
+        },
         _count: { select: { Items_Units: true } },
       },
     });
@@ -269,6 +282,7 @@ export const updateItemByid = async (
         itemCode: true,
         name: true,
         description: true,
+        isAvalible: true,
         category: { select: { categoryName: true } },
         location: { select: { locationName: true } },
         image: { select: { imageUrl: true } },
@@ -278,6 +292,44 @@ export const updateItemByid = async (
     return mapItemToResponse(updatedItem);
   } catch (err: any) {
     logger.error(`updateUnitById service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const putItemAvalibleById = async (
+  payload: PutItemAvalibleDTO,
+): Promise<PutItemAvalibleDTO> => {
+  try {
+    logger.debug(`payload: ${JSON.stringify(payload)}`);
+    const isItemExist = await prisma.item.findUnique({
+      where: { id: payload.id },
+    });
+
+    if (!isItemExist)
+      throw createError("failed", 404, "Barang tidak ditemukan");
+
+    const isUnitBorrowed = await prisma.items_Units.findFirst({
+      where: {
+        id: payload.id,
+        status: "dipinjam",
+      },
+    });
+
+    if (isUnitBorrowed)
+      throw createError("failed", 400, "Masih ada unit yang dipinjam");
+
+    await prisma.items_Units.updateMany({
+      where: { itemId: payload.id },
+      data: { isAvalible: payload.isAvalible },
+    });
+
+    return await prisma.item.update({
+      where: { id: payload.id },
+      data: { isAvalible: payload.isAvalible },
+      select: { id: true, isAvalible: true },
+    });
+  } catch (err: any) {
+    logger.error(`putItemAvalibleById service error: ${err.message}`);
     throw err;
   }
 };
