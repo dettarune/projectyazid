@@ -87,6 +87,9 @@ export const getAllLoanRecord = async (): Promise<LoanResponse[]> => {
         returnDate: true,
         status: true,
       },
+      orderBy: {
+        created_at: 'desc'
+      }
     });
 
     return loans.map((l) => ({
@@ -97,6 +100,55 @@ export const getAllLoanRecord = async (): Promise<LoanResponse[]> => {
     }));
   } catch (err: any) {
     logger.error(`getAllLoanRecord service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const acceptLoanById = async (loanId: string): Promise<LoanResponse> => {
+  try {
+    const isLoanExist = await prisma.loan.findUnique({ where: { id: loanId } });
+
+    if (!isLoanExist)
+      throw createError("failed", 404, "Data peminjaman tidak ditemukan");
+    const acceptedLoan = await prisma.$transaction(async (tx) => {
+      await tx.items_Units.update({
+        where: { id: isLoanExist.unitId },
+        data: {
+          status: "dipinjam",
+        },
+      });
+
+      return await tx.loan.update({
+        where: { id: isLoanExist.id },
+        data: {
+          status: "dipinjam",
+        },
+        select: {
+          id: true,
+          loanCode: true,
+          user: {
+            select: { username: true, phone: true },
+          },
+          unit: {
+            select: {
+              itemUnitCode: true,
+              item: { select: { name: true } },
+            },
+          },
+          borrowedDate: true,
+          returnDate: true,
+          status: true,
+        },
+      });
+    });
+
+    return {
+      ...acceptedLoan,
+      borrowedDate: acceptedLoan.borrowedDate.toISOString(),
+      returnDate: acceptedLoan.returnDate.toISOString(),
+    };
+  } catch (err: any) {
+    logger.error(`acceptLoanById service error: ${err.message}`);
     throw err;
   }
 };
