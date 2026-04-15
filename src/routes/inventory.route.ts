@@ -15,6 +15,7 @@ import {
   updateCategory,
   updateLocation,
   updateItemAvalible,
+  updateUnit,
 } from "../controllers/inventory.controller";
 import { validateDTO } from "../middlewares/validation.middleware";
 import {
@@ -22,6 +23,7 @@ import {
   itemSchema,
   locationSchema,
   putItemAvalibleSchema,
+  unitStatusSchema,
   updateItemSchema,
 } from "../dtos/inventory.dtos";
 
@@ -70,5 +72,6 @@ route.patch(
 );
 
 route.post("/item/:itemId/unit", createUnit);
+route.patch("/unit/:unitId", validateDTO(unitStatusSchema), updateUnit);
 
 export default route;

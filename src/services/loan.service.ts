@@ -9,42 +9,52 @@ export const recordLoan = async (
 ): Promise<LoanResponse> => {
   try {
     const isUnitBorrowed = await prisma.items_Units.findUnique({
-      where: {
-        id: payload.unitId,
-      },
+      where: { id: payload.unitId },
       select: {
         status: true,
       },
     });
 
     if (!isUnitBorrowed)
-      throw createError("failed", 400, "Unit barang tidak ditemukan");
+      throw createError("failed", 404, "Unit barang tidak ditemukan");
 
-    if (isUnitBorrowed.status == "dipinjam") {
-      throw createError("failed", 409, "Unit sedang dipinjam");
+    if (isUnitBorrowed && isUnitBorrowed.status == "dipinjam") {
+      throw createError("failed", 409, "Unit barang sedang dipinjam");
     }
 
-    const loan = await prisma.loan.create({
-      data: {
-        ...payload,
-        loanCode: makeLoanCode(),
-      },
-      select: {
-        id: true,
-        loanCode: true,
-        user: {
-          select: { username: true, phone: true },
+    if (isUnitBorrowed.status == "dibooking")
+      throw createError("failed", 400, "Unit barang sudah dibooking");
+
+    const loan = await prisma.$transaction(async (tx) => {
+      const createdLoan = await tx.loan.create({
+        data: {
+          ...payload,
+          loanCode: makeLoanCode(),
         },
-        unit: {
-          select: {
-            itemUnitCode: true,
-            item: { select: { name: true } },
+        select: {
+          id: true,
+          loanCode: true,
+          user: {
+            select: { username: true, phone: true },
           },
+          unit: {
+            select: {
+              itemUnitCode: true,
+              item: { select: { name: true } },
+            },
+          },
+          borrowedDate: true,
+          returnDate: true,
+          status: true,
         },
-        borrowedDate: true,
-        returnDate: true,
-        status: true,
-      },
+      });
+
+      await tx.items_Units.update({
+        where: { id: payload.unitId },
+        data: { status: "dibooking" },
+      });
+
+      return createdLoan;
     });
 
     return {

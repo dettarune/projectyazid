@@ -4,27 +4,31 @@ import { createError } from "../exceptions/error.exception";
 import {
   CreateItemReq,
   PutCategoryReq,
-  PutItemAvalibleDTO,
+  PutItemAvabilityReq,
   PutLocationReq,
   UpdateItemReq,
+  UpdateUnitReq,
 } from "../dtos/inventory.dtos";
 import {
-  addNewCategory,
-  addNewLocation,
-  getAllCategory,
-  getAllLocation,
   addNewItem,
   getItemById,
   getAllItem,
-  updateItemByid,
-  updateCategoryById,
-  updateLocationById,
-  putItemAvalibleById,
+  updateItemById,
+  putItemAvabilityById,
 } from "../services/inventory/item.service";
-import { addNewUnit } from "../services/inventory/unit.service";
-import logger from "../configs/logger.config";
+import { addNewUnit, updateUnitById } from "../services/inventory/unit.service";
 import { getUserFromJWT } from "../utils/auth.util";
 import { UserRole } from "@prisma/client";
+import {
+  addNewCategory,
+  getAllCategory,
+  updateCategoryById,
+} from "../services/inventory/category.service";
+import {
+  addNewLocation,
+  getAllLocation,
+  updateLocationById,
+} from "../services/inventory/location.service";
 
 export const createCategory = asyncHandler(
   async (req: Request, res: Response) => {
@@ -168,7 +172,7 @@ export const updateItem = asyncHandler(async (req: Request, res: Response) => {
   }
 
   const payload: UpdateItemReq = { ...req.body, image: req.file?.buffer };
-  const result = await updateItemByid(id, payload);
+  const result = await updateItemById(id, payload);
 
   return res.status(200).json({
     status: "success",
@@ -192,13 +196,12 @@ export const createUnit = asyncHandler(async (req: Request, res: Response) => {
 
 export const updateItemAvalible = asyncHandler(
   async (req: Request, res: Response) => {
-    const payload: PutItemAvalibleDTO = {
-      id: encodeURIComponent(req.params.itemId as string),
+    const payload: PutItemAvabilityReq = {
+      itemId: encodeURIComponent(req.params.itemId as string),
       isAvalible: req.body.isAvalible,
     };
-    logger.debug(`payload: ${JSON.stringify(payload)}`);
 
-    const result = await putItemAvalibleById(payload);
+    const result = await putItemAvabilityById(payload);
     return res.status(200).json({
       status: "success",
       statusCode: 200,
@@ -207,3 +210,18 @@ export const updateItemAvalible = asyncHandler(
     });
   },
 );
+
+export const updateUnit = asyncHandler(async (req: Request, res: Response) => {
+  const payload: UpdateUnitReq = {
+    id: encodeURIComponent(req.params?.unitId as string),
+    status: req.body?.status
+  };
+
+  const result = await updateUnitById(payload);
+  return res.status(200).json({
+    status: 'success',
+    statusCode: 200,
+    message: 'Status unit berhasil di update',
+    data: result
+  });
+});

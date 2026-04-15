@@ -1,6 +1,6 @@
 import logger from "../../configs/logger.config";
 import prisma from "../../configs/prisma-client.config";
-import { UnitResponse } from "../../dtos/inventory.dtos";
+import { UnitResponse, UpdateUnitReq } from "../../dtos/inventory.dtos";
 import { createError } from "../../exceptions/error.exception";
 import { makeUnitCode } from "../../utils/inventory.util";
 
@@ -41,6 +41,33 @@ export const addNewUnit = async (itemId: string): Promise<UnitResponse> => {
     });
   } catch (err: any) {
     logger.error(`addNewUnit service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const updateUnitById = async (
+  payload: UpdateUnitReq,
+): Promise<UnitResponse> => {
+  try {
+    const isUnitExist = await prisma.items_Units.findUnique({
+      where: { id: payload.id },
+    });
+
+    if (!isUnitExist)
+      throw createError("failed", 404, "Unit barang tidak ditemukan");
+    return await prisma.items_Units.update({
+      where: { id: payload.id },
+      data: {
+        status: payload.status,
+      },
+      select: {
+        id: true,
+        itemUnitCode: true,
+        status: true,
+      },
+    });
+  } catch (err: any) {
+    logger.error(`updateUnitById service error: ${err.message}`);
     throw err;
   }
 };

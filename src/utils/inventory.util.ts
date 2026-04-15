@@ -1,4 +1,4 @@
-import { ItemDetailResponse, ItemResponse } from "../dtos/inventory.dtos";
+import { ItemDetailResponse } from "../dtos/inventory.dtos";
 
 export const makeItemCode = (itemName: string): string => {
   const itemFirstChar = itemName.slice(0, 3).toUpperCase();
@@ -10,17 +10,6 @@ export const makeItemCode = (itemName: string): string => {
 export const makeUnitCode = (itemCode: string, iteration: number): string => {
   return `${itemCode}-${iteration}`;
 };
-
-export const mapItemToResponse = (item: any): ItemResponse => ({
-  id: item.id,
-  itemCode: item.itemCode,
-  name: item.name,
-  description: item.description,
-  isAvalible: item.isAvalible,
-  image: item.image.imageUrl,
-  category: item.category.categoryName,
-  location: item.location.locationName,
-});
 
 export const mapItemDetailToResponse = (item: any): ItemDetailResponse => {
   return {

@@ -2,23 +2,23 @@ import Joi from "joi";
 
 export type CategoryResponse = {
   id: string;
-  categoryName: string
+  categoryName: string;
 };
 
 export type LocationResponse = {
   id: string;
-  locationName: string
+  locationName: string;
 };
 
 export type PutCategoryReq = {
-  id: string,
-  categoryName: string,
-}
+  id: string;
+  categoryName: string;
+};
 
 export type PutLocationReq = {
-  id: string,
-  locationName: string,
-}
+  id: string;
+  locationName: string;
+};
 
 export type CreateItemReq = {
   name: string;
@@ -70,10 +70,23 @@ export type UnitResponse = {
   status: string;
 };
 
-export type PutItemAvalibleDTO = {
+export type PutItemAvabilityReq = {
+  itemId: string;
+  isAvalible: boolean;
+};
+
+export type ItemAvabilityRes = {
   id: string;
   isAvalible: boolean;
-}
+  updated_at: Date;
+};
+
+export type UnitStatus = "tersedia" | "dibooking" | "dipinjam" | "perbaikan";
+
+export type UpdateUnitReq = {
+  id: string;
+  status: UnitStatus;
+};
 
 export const categorySchema = Joi.object({
   categoryName: Joi.string().max(20).required().messages({
@@ -118,11 +131,11 @@ export const itemSchema = Joi.object({
 
 export const unitStatusSchema = Joi.object({
   status: Joi.string()
-    .valid("tersedia", "dipinjam", "maintanance")
+    .valid("tersedia", "dibooking", "dipinjam", "perbaikan")
     .required()
     .messages({
       "any.required": `"status" wajib diisi`,
-      "any.only": `"status" harus salah satu dari: tersedia, dipinjam, maintanance`,
+      "any.only": `Harus salah satu dari: tersedia, dibooking, dipinjam, perbaikan`,
     }),
 });
 
@@ -149,4 +162,4 @@ export const putItemAvalibleSchema = Joi.object({
     "boolean.base": "isAvalible harus boolean",
     "any.required": "isAvalible wajib diisi",
   }),
-})
+});
