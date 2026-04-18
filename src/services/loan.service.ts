@@ -1,8 +1,16 @@
 import logger from "../configs/logger.config";
 import prisma from "../configs/prisma-client.config";
-import { LoanRequest, LoanResponse } from "../dtos/loan.dto";
+import {
+  ConfirmReturnRes,
+  LoanDetailReq,
+  LoanDetailRes,
+  LoanRequest,
+  LoanResponse,
+  RejectedLoanReq,
+  RejectedLoanRes,
+} from "../dtos/loan.dto";
 import { createError } from "../exceptions/error.exception";
-import { getLoanStatus, makeLoanCode } from "../utils/loan.util";
+import { getLoanStatus, makeLoanCode, mapLoanDetail } from "../utils/loan.util";
 
 export const recordLoan = async (
   payload: LoanRequest,
@@ -25,6 +33,16 @@ export const recordLoan = async (
     if (isUnitBorrowed.status == "dibooking")
       throw createError("failed", 400, "Unit barang sudah dibooking");
 
+    const now = new Date();
+    const borrowedDate = new Date(payload.borrowedDate);
+    if (borrowedDate < now) {
+      throw createError(
+        "failed",
+        400,
+        "Tanggal pinjam tidak boleh lebih dari hari ini",
+      );
+    }
+
     const loan = await prisma.$transaction(async (tx) => {
       const createdLoan = await tx.loan.create({
         data: {
@@ -40,6 +58,7 @@ export const recordLoan = async (
           unit: {
             select: {
               itemUnitCode: true,
+              status: true,
               item: { select: { name: true } },
             },
           },
@@ -68,9 +87,12 @@ export const recordLoan = async (
   }
 };
 
-export const getAllLoanRecord = async (): Promise<LoanResponse[]> => {
+export const getAllLoanRecord = async (
+  userId?: string,
+): Promise<LoanResponse[]> => {
   try {
     const loans = await prisma.loan.findMany({
+      where: userId ? { userId } : {},
       select: {
         id: true,
         loanCode: true,
@@ -80,6 +102,7 @@ export const getAllLoanRecord = async (): Promise<LoanResponse[]> => {
         unit: {
           select: {
             itemUnitCode: true,
+            status: true,
             item: { select: { name: true } },
           },
         },
@@ -88,8 +111,8 @@ export const getAllLoanRecord = async (): Promise<LoanResponse[]> => {
         status: true,
       },
       orderBy: {
-        created_at: 'desc'
-      }
+        created_at: "desc",
+      },
     });
 
     return loans.map((l) => ({
@@ -106,20 +129,32 @@ export const getAllLoanRecord = async (): Promise<LoanResponse[]> => {
 
 export const acceptLoanById = async (loanId: string): Promise<LoanResponse> => {
   try {
-    const isLoanExist = await prisma.loan.findUnique({ where: { id: loanId } });
+    const isLoanExist = await prisma.loan.findUnique({
+      where: {
+        id: loanId,
+      },
+      select: {
+        unitId: true,
+      },
+    });
 
     if (!isLoanExist)
       throw createError("failed", 404, "Data peminjaman tidak ditemukan");
+
     const acceptedLoan = await prisma.$transaction(async (tx) => {
       await tx.items_Units.update({
-        where: { id: isLoanExist.unitId },
+        where: {
+          id: isLoanExist.unitId,
+        },
         data: {
           status: "dipinjam",
         },
       });
 
       return await tx.loan.update({
-        where: { id: isLoanExist.id },
+        where: {
+          id: loanId,
+        },
         data: {
           status: "dipinjam",
         },
@@ -132,6 +167,7 @@ export const acceptLoanById = async (loanId: string): Promise<LoanResponse> => {
           unit: {
             select: {
               itemUnitCode: true,
+              status: true,
               item: { select: { name: true } },
             },
           },
@@ -144,11 +180,160 @@ export const acceptLoanById = async (loanId: string): Promise<LoanResponse> => {
 
     return {
       ...acceptedLoan,
-      borrowedDate: acceptedLoan.borrowedDate.toISOString(),
-      returnDate: acceptedLoan.returnDate.toISOString(),
+      borrowedDate: acceptedLoan.borrowedDate.toLocaleDateString(),
+      returnDate: acceptedLoan.returnDate.toLocaleDateString(),
     };
   } catch (err: any) {
     logger.error(`acceptLoanById service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const rejectLoanById = async (
+  payload: RejectedLoanReq,
+): Promise<RejectedLoanRes> => {
+  try {
+    const isLoanExist = await prisma.loan.findUnique({
+      where: {
+        id: payload.loanId,
+      },
+      select: {
+        unitId: true,
+      },
+    });
+
+    if (!isLoanExist)
+      throw createError("failed", 404, "Data peminjaman tidak ditemukan");
+
+    const rejectedLoan = await prisma.$transaction(async (tx) => {
+      await tx.items_Units.update({
+        where: {
+          id: isLoanExist.unitId,
+        },
+        data: {
+          status: "tersedia",
+        },
+      });
+      return await tx.loan.update({
+        where: {
+          id: payload.loanId,
+        },
+        data: {
+          status: "ditolak",
+        },
+        select: {
+          id: true,
+          loanCode: true,
+          status: true,
+        },
+      });
+    });
+
+    if (!payload.reason || payload.reason == undefined) {
+      payload.reason = "Ditolak tanpa alasan";
+    }
+
+    return {
+      reason: payload.reason,
+      ...rejectedLoan,
+    };
+  } catch (err: any) {
+    logger.error(`rejectLoanById service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const getLoanDetail = async (
+  payload: LoanDetailReq,
+): Promise<LoanDetailRes> => {
+  try {
+    const loan = await prisma.loan.findFirst({
+      where: { id: payload.loanId },
+      select: {
+        id: true,
+        status: true,
+        loanCode: true,
+        borrowedDate: true,
+        returnDate: true,
+        purpose: true,
+
+        user: {
+          select: {
+            username: true,
+            phone: true,
+          },
+        },
+
+        unit: {
+          select: {
+            itemUnitCode: true,
+            status: true,
+            item: {
+              select: {
+                name: true,
+                image: {
+                  select: { imageUrl: true },
+                },
+                location: {
+                  select: { locationName: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!loan)
+      throw createError("failed", 404, "Data peminjaman tidak ditemukan");
+
+    return mapLoanDetail(loan, payload.role);
+  } catch (err: any) {
+    logger.error(`getLoanDetail service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const confirmReturnLoan = async (
+  loanId: string,
+): Promise<ConfirmReturnRes> => {
+  try {
+    const isLoanExist = await prisma.loan.findUnique({
+      where: { id: loanId },
+    });
+
+    if (!isLoanExist)
+      throw createError("failed", 404, "Data peminjaman tidak ditemukan");
+
+    if (isLoanExist.status !== "dipinjam") {
+      throw createError("failed", 400, "Peminjaman ini belum di konfirmasi");
+    }
+
+    const confirmed = await prisma.$transaction(async (tx) => {
+      await tx.items_Units.update({
+        where: { id: isLoanExist.unitId },
+        data: {
+          status: "tersedia",
+        },
+      });
+
+      return await tx.loan.update({
+        where: { id: loanId },
+        data: {
+          status: "dikembalikan",
+        },
+        select: {
+          id: true,
+          loanCode: true,
+        },
+      });
+    });
+    return {
+      ...confirmed,
+      returnedAt: new Date().toLocaleDateString(),
+    };
+  } catch (err: any) {
+    logger.error(`confirmReturnLoan service error: ${err.message}`);
     throw err;
   }
 };

@@ -51,6 +51,7 @@ export type ItemDetailResponse = {
   description: string;
   location: string;
   category: string;
+  isAvalible: boolean;
   image: string;
   totalUnit: number;
   unit: UnitResponse[];

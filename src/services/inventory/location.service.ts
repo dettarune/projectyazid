@@ -27,6 +27,9 @@ export const getAllLocation = async (): Promise<LocationResponse[]> => {
   try {
     return await prisma.location.findMany({
       select: { id: true, locationName: true },
+      orderBy: {
+        created_at: 'desc'
+      }
     });
   } catch (err: any) {
     logger.error(`getAllLocation service error: ${err.message}`);

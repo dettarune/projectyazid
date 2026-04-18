@@ -39,7 +39,7 @@ export const createCategory = asyncHandler(
     return res.status(200).json({
       status: "success",
       statusCode: 200,
-      message: "Category berhasil ditambah",
+      message: "Berhasil menambah category",
       data: result,
     });
   },
@@ -54,7 +54,7 @@ export const createLocation = asyncHandler(
     return res.status(200).json({
       status: "success",
       statusCode: 200,
-      message: "Category berhasil ditambah",
+      message: "Berhasil menambah location",
       data: result,
     });
   },

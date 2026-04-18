@@ -27,6 +27,9 @@ export const getAllCategory = async (): Promise<CategoryResponse[]> => {
   try {
     return await prisma.category.findMany({
       select: { id: true, categoryName: true },
+      orderBy: {
+        created_at: 'desc'
+      }
     });
   } catch (err: any) {
     logger.error(`getAllCategory service error: ${err.message}`);

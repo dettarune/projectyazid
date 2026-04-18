@@ -77,6 +77,7 @@ export const addNewItem = async (
 };
 
 export const getAllItem = async (role: UserRole): Promise<ItemResponse[]> => {
+  // unit count
   try {
     const items = await prisma.item.findMany({
       where: {
@@ -88,6 +89,7 @@ export const getAllItem = async (role: UserRole): Promise<ItemResponse[]> => {
         name: true,
         description: true,
         isAvalible: true,
+        _count: { select: { Items_Units: true } },
         category: { select: { id: true, categoryName: true } },
         location: { select: { id: true, locationName: true } },
         image: { select: { imageUrl: true } },
@@ -115,6 +117,7 @@ export const getItemById = async (id: string): Promise<ItemDetailResponse> => {
         location: { select: { id: true, locationName: true } },
         category: { select: { id: true, categoryName: true } },
         image: { select: { id: true, imageUrl: true } },
+        isAvalible: true,
         Items_Units: {
           select: {
             id: true,

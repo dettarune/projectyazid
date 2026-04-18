@@ -66,12 +66,12 @@ route.patch(
   updateItem,
 );
 route.patch(
-  "/item/:itemId/availability",
+  "/item/availability/:itemId",
   validateDTO(putItemAvalibleSchema),
   updateItemAvalible,
 );
 
-route.post("/item/:itemId/unit", createUnit);
+route.post("/unit/:itemId", createUnit);
 route.patch("/unit/:unitId", validateDTO(unitStatusSchema), updateUnit);
 
 export default route;

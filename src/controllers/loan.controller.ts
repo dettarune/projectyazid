@@ -1,9 +1,17 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../exceptions/async-handler.exception";
 import { getUserFromJWT } from "../utils/auth.util";
-import { LoanRequest } from "../dtos/loan.dto";
-import { acceptLoanById, getAllLoanRecord, recordLoan } from "../services/loan.service";
+import { LoanDetailReq, LoanRequest, RejectedLoanReq } from "../dtos/loan.dto";
+import {
+  acceptLoanById,
+  confirmReturnLoan,
+  getAllLoanRecord,
+  getLoanDetail,
+  recordLoan,
+  rejectLoanById,
+} from "../services/loan.service";
 import { createError } from "../exceptions/error.exception";
+import { UserRole } from "../dtos/user.dto";
 
 export const createLoan = asyncHandler(async (req: Request, res: Response) => {
   const userId = getUserFromJWT(req).id;
@@ -19,26 +27,73 @@ export const createLoan = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getLoans = asyncHandler(async (req: Request, res: Response) => {
-    const result = await getAllLoanRecord();
+  const user = getUserFromJWT(req);
+  const result = await getAllLoanRecord(
+    user.role == "admin" ? undefined : user.id,
+  );
 
-    return res.status(200).json({
-        status: "success",
-        statusCode: 200,
-        message: "Berhasil mengambil daftar pinjaman barang",
-        data: result
-    });
+  return res.status(200).json({
+    status: "success",
+    statusCode: 200,
+    message: "Berhasil mengambil daftar pinjaman barang",
+    data: result,
+  });
 });
 
 export const acceptLoan = asyncHandler(async (req: Request, res: Response) => {
   const id = encodeURIComponent(req.params?.loanId as string);
 
-  if (!id) throw createError('failed', 400, 'loanId wajib diisi');
-  const result = await acceptLoanById(id);
+  if (!id || id == undefined) {
+    throw createError("failed", 400, "id peminjaman wajib diisi");
+  }
 
+  const result = await acceptLoanById(id);
   return res.status(200).json({
     status: "success",
     statusCode: 200,
-    message: "Peminjaman disetujui",
+    message: "Peminjaman barang berhasil disetujui",
+    data: result,
+  });
+});
+
+export const rejectLoan = asyncHandler(async (req: Request, res: Response) => {
+  const payload: RejectedLoanReq = {
+    loanId: encodeURIComponent(req.params?.loanId as string),
+    reason: req.body?.reason,
+  };
+
+  const result = await rejectLoanById(payload);
+  return res.status(200).json({
+    status: "success",
+    statusCode: 200,
+    message: "Peminjaman barang berhasil ditolak",
+    data: result,
+  });
+});
+
+export const getLoan = asyncHandler(async (req: Request, res: Response) => {
+  const payload: LoanDetailReq = {
+    loanId: encodeURIComponent(req.params?.loanId as string),
+    role: getUserFromJWT(req).role as UserRole
+  };
+
+  const result = await getLoanDetail(payload);
+  return res.status(200).json({
+    status: "success",
+    statusCode: 200,
+    message: "Berhasil mengambil detail peminjaman",
     data: result
+  });
+});
+
+export const confirmReturn = asyncHandler(async (req: Request, res: Response) => {
+  const loanId = encodeURIComponent(req.params?.loanId as string);
+
+  const result = await confirmReturnLoan(loanId);
+  return res.status(200).json({
+    status: "success",
+    statusCode: 200,
+    message: "Pengembalian barang berhasil dikonfirmasi",
+    data: result,
   });
 });
