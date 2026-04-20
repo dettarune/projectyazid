@@ -20,6 +20,7 @@ export const mapItemDetailToResponse = (item: any): ItemDetailResponse => {
     location: item.location,
     category: item.category,
     image: item.image,
+    isAvalible: item.isAvalible,
     unit: item.Items_Units.map((unit: any) => ({
       id: unit.id,
       itemUnitCode: unit.itemUnitCode,

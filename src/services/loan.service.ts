@@ -11,6 +11,7 @@ import {
 } from "../dtos/loan.dto";
 import { createError } from "../exceptions/error.exception";
 import { getLoanStatus, makeLoanCode, mapLoanDetail } from "../utils/loan.util";
+import { createNotif } from "./notif.service";
 
 export const recordLoan = async (
   payload: LoanRequest,
@@ -162,13 +163,13 @@ export const acceptLoanById = async (loanId: string): Promise<LoanResponse> => {
           id: true,
           loanCode: true,
           user: {
-            select: { username: true, phone: true },
+            select: { id: true, username: true, phone: true },
           },
           unit: {
             select: {
               itemUnitCode: true,
               status: true,
-              item: { select: { name: true } },
+              item: { select: { id: true, name: true, locationId: true } },
             },
           },
           borrowedDate: true,
@@ -176,6 +177,17 @@ export const acceptLoanById = async (loanId: string): Promise<LoanResponse> => {
           status: true,
         },
       });
+    });
+
+    const unitLocation = await prisma.location.findFirst({
+      where: { id: acceptedLoan.unit.item.locationId },
+      select: { locationName: true },
+    });
+    await createNotif({
+      user_id: acceptedLoan.user.id,
+      title: "Peminjaman Disetujui",
+      description: `Permintaan pinjam ${acceptedLoan.unit.item.name} telah disetujui. Silahkan ambil barang di ${unitLocation?.locationName}`,
+      type: "inventaris",
     });
 
     return {
@@ -225,6 +237,7 @@ export const rejectLoanById = async (
           id: true,
           loanCode: true,
           status: true,
+          user: { select: { id: true } },
         },
       });
     });
@@ -232,7 +245,12 @@ export const rejectLoanById = async (
     if (!payload.reason || payload.reason == undefined) {
       payload.reason = "Ditolak tanpa alasan";
     }
-
+    await createNotif({
+      user_id: rejectedLoan.user.id,
+      title: "Peminjaman ditolak",
+      description: payload.reason,
+      type: "inventaris",
+    });
     return {
       reason: payload.reason,
       ...rejectedLoan,
