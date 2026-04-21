@@ -11,10 +11,10 @@ route.use(authMiddleware);
 
 route.post("/", validateDTO(loanSchema), createLoan);
 route.get("/", getLoans);
+route.get("/:loanId", getLoan);
 
 route.use(adminMiddleware);
 route.patch("/accept/:loanId", acceptLoan);
 route.patch("/reject/:loanId", rejectLoan);
-route.get("/:loanId", getLoan);
 route.patch("/return/:loanId", confirmReturn);
 export default route;

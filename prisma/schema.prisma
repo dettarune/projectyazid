@@ -31,6 +31,8 @@ model User {
   Loan Loan[]
 
   Notifications Notifications[]
+
+  DamageReport DamageReport[]
 }
 
 model Item {
@@ -100,6 +102,8 @@ model Items_Units {
   item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
 
   Loan Loan[]
+
+  DamageReport DamageReport[]
 }
 
 enum LoanStatus {
@@ -141,4 +145,23 @@ model Notifications {
   updated_at  DateTime  @updatedAt
 
   user User @relation(fields: [user_id], references: [id])
+}
+
+enum DamageReportStatus {
+  pending
+  diproses
+  selesai
+}
+
+model DamageReport {
+  id         String             @id @default(nanoid())
+  userId     String
+  itemUnitId String
+  title      String
+  status     DamageReportStatus @default(pending)
+  created_at DateTime           @default(now())
+  updated_at DateTime           @updatedAt
+
+  user User        @relation(fields: [userId], references: [id])
+  unit Items_Units @relation(fields: [itemUnitId], references: [id])
 }

@@ -37,6 +37,7 @@ export const mapLoanDetail = (
     returnDate: loan.returnDate.toLocaleDateString(),
 
     unit: {
+      id: loan.unit.id,
       itemUnitCode: loan.unit.itemUnitCode,
       status: loan.unit.status,
       item: {

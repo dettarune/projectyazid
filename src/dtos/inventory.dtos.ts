@@ -42,6 +42,7 @@ export type ItemResponse = {
   category: CategoryResponse;
   location: LocationResponse;
   image: ImageResponse;
+  avalibleUnit?: number
 };
 
 export type ItemDetailResponse = {

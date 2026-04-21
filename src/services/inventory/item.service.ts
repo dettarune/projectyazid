@@ -98,7 +98,17 @@ export const getAllItem = async (role: UserRole): Promise<ItemResponse[]> => {
         created_at: "desc",
       },
     });
-    return items;
+    return items.map((i) => ({
+      id: i.id,
+      itemCode: i.itemCode,
+      name: i.name,
+      description: i.description,
+      isAvalible: i.isAvalible,
+      category: i.category,
+      location: i.location,
+      image: i.image,
+      avalibleUnit: i._count.Items_Units,
+    }));
   } catch (err: any) {
     logger.error(`getAllItem service error: ${err.message}`);
     throw err;
@@ -241,4 +251,4 @@ export const putItemAvabilityById = async (
     logger.error(`putItemAvabilityById service error: ${err.message}`);
     throw err;
   }
-};
+}

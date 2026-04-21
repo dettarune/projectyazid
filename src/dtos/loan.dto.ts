@@ -18,9 +18,9 @@ export type LoanRequest = {
   returnDate: string;
   status?: LoanStatusReq;
 };
-type UserData = {
+export type UserData = {
   username: string;
-  phone: string;
+  phone?: string;
 };
 type ItemData = {
   name: string;

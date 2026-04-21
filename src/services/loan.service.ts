@@ -284,6 +284,7 @@ export const getLoanDetail = async (
 
         unit: {
           select: {
+            id: true,
             itemUnitCode: true,
             status: true,
             item: {

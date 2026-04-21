@@ -1,14 +1,22 @@
 import { Router } from "express";
-import { createUser, deleteUser, getProfileUser, getUsers } from "../controllers/user.controller";
+import {
+  createUser,
+  deleteUser,
+  getProfileUser,
+  getUsers,
+} from "../controllers/user.controller";
 import { authMiddleware } from "../middlewares/auth.middleware";
 import { adminMiddleware } from "../middlewares/admin.middleware";
 
 const route = Router();
 
 route.post("/", createUser);
-route.delete("/:userId", authMiddleware, adminMiddleware, deleteUser);
-route.get("/", authMiddleware, adminMiddleware, getUsers);
 
-route.get("/profile", authMiddleware, getProfileUser);
+route.use(authMiddleware);
+route.get("/profile", getProfileUser);
 
-export default route
+route.use(adminMiddleware);
+route.delete("/:userId", deleteUser);
+route.get("/", getUsers);
+
+export default route;
