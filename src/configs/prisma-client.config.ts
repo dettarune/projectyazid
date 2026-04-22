@@ -24,7 +24,6 @@ prisma.$on("query", (e) => {
 prisma.$on("warn", (e) => console.warn('Prisma warn: ', e));
 prisma.$on("error", (e) => {
     console.error('Prisma error: ', e);
-    process.exit(1);
 });
 
 export default prisma;

@@ -4,6 +4,7 @@ import logger from "./configs/logger.config";
 import { errorHandler } from "./exceptions/error-handler.exception";
 import v1Route from "./routes/v1.route";
 import { setupSwagger } from "./configs/swagger.config";
+import { gracefulShutdown } from "./utils/shutdown.util";
 
 configDotenv();
 
@@ -31,6 +32,8 @@ app.use(errorHandler);
 const port: number = Number(process.env.PORT) || 3000;
 setupSwagger(app);
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.info(`Server is running on port ${port}`);
 });
+
+gracefulShutdown(server);

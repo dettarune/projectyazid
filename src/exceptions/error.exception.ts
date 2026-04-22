@@ -1,3 +1,5 @@
+import { Prisma } from "@prisma/client";
+
 class AppError extends Error {
   public status: string;
   public statusCode: number;
@@ -17,6 +19,16 @@ class AppError extends Error {
 
 export const isAppError = (err: any): boolean => {
   return err instanceof AppError;
+};
+
+export const isPrismaError = (err: any): boolean => {
+  return (
+    err instanceof Prisma.PrismaClientKnownRequestError ||
+    err instanceof Prisma.PrismaClientUnknownRequestError ||
+    err instanceof Prisma.PrismaClientValidationError ||
+    err instanceof Prisma.PrismaClientRustPanicError ||
+    err instanceof Prisma.PrismaClientInitializationError
+  );
 };
 
 export const createError = (
