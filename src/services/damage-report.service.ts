@@ -14,14 +14,18 @@ export const createDamageReport = async (
   try {
     const [user, unit] = await Promise.all([
       prisma.user.findUnique({ where: { id: payload.userId } }),
-      prisma.items_Units.findUnique({ where: { id: payload.itemUnitId } }),
+      prisma.items_Units.findUnique({ where: { id: payload.unitId } }),
     ]);
 
     if (!user) throw createError("failed", 404, "User tidak ditemukan");
     if (!unit) throw createError("failed", 404, "Unit tidak ditemukan");
 
     const createdReport = await prisma.damageReport.create({
-      data: { ...payload },
+      data: {
+        userId: payload.userId,
+        itemUnitId: payload.unitId,
+        title: payload.title
+      },
       select: {
         id: true,
         status: true,
@@ -51,7 +55,6 @@ export const getAllDamageReport = async (
   userId?: string,
 ): Promise<ReportResponse[]> => {
   try {
-    console.log("Jancuk");
     const reports = await prisma.damageReport.findMany({
       where: userId ? { userId } : {},
       select: {
