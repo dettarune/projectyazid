@@ -17,6 +17,8 @@ app.use((req: Request, _: Response, next: NextFunction) => {
   next();
 });
 
+app.use("/images", express.static(`${process.cwd()}/public/images`));
+
 app.get("/health", (_: Request, res: Response) => {
   res.status(200).json({
     status: "success",

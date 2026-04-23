@@ -11,14 +11,11 @@ import {
 import { UserRole } from "../../dtos/user.dto";
 import { createError } from "../../exceptions/error.exception";
 import {
-  destroyImageById,
-  uploadBufferToCloud,
-} from "../../utils/cloudinary.util";
-import {
   generateUnits,
   makeItemCode,
   mapItemDetailToResponse,
 } from "../../utils/inventory.util";
+import { createImage, updateImage } from "../image.service";
 
 export const addNewItem = async (
   payload: CreateItemReq,
@@ -34,15 +31,12 @@ export const addNewItem = async (
     if (!category) throw createError("failed", 404, "Category tidak ditemukan");
     if (!location) throw createError("failed", 404, "Location tidak ditemukan");
 
-    const { publicId, publicUrl } = await uploadBufferToCloud(payload.image);
+    const imageUrl = await createImage(payload.image);
     const itemCode = makeItemCode(name);
 
     const item = await prisma.$transaction(async (tx) => {
       const imageRecord = await tx.image.create({
-        data: {
-          imagePublicId: publicId,
-          imageUrl: publicUrl,
-        },
+        data: { imageUrl }
       });
       const createdItem = await tx.item.create({
         data: {
@@ -170,15 +164,13 @@ export const updateItemById = async (
     const { image, ...other } = payload;
 
     if (image && image != undefined) {
-      await destroyImageById(isItemExist.image.imagePublicId);
-      const { publicId, publicUrl } = await uploadBufferToCloud(image);
+      const updatedImage = await updateImage(isItemExist.image.imageUrl, image);
       await prisma.image.update({
         where: { id: isItemExist.image.id },
         data: {
-          imagePublicId: publicId,
-          imageUrl: publicUrl,
-        },
-      });
+          imageUrl: updatedImage,
+        }
+      })
     }
 
     let updatedItem: any;

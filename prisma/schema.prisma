@@ -57,7 +57,6 @@ model Item {
 model Image {
   id            String   @id @default(nanoid())
   imageUrl      String
-  imagePublicId String
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
 
