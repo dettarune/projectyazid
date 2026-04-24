@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import path from "path";
 import sharp from "sharp";
 import fs from "fs/promises";
+import logger from "../configs/logger.config";
 
 export const createImage = async (file: Buffer): Promise<string> => {
   const fileName = `${randomUUID()}.jpg`;
@@ -10,6 +11,7 @@ export const createImage = async (file: Buffer): Promise<string> => {
   try {
     await sharp(file).resize(800).jpeg({ quality: 70 }).toFile(filePath);
   } catch (err: any) {
+    logger.error(`createImage service error: ${err.message}`);
     throw err;
   }
 
@@ -24,6 +26,7 @@ export const deleteImage = async (imageUrl: string) => {
   try {
     await fs.unlink(filePath);
   } catch (err: any) {
+    logger.error(`deleteImage service error: ${err.message}`);
     throw err;
   }
 };
