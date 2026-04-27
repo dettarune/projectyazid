@@ -26,6 +26,7 @@ import {
   unitStatusSchema,
   updateItemSchema,
 } from "../dtos/inventory.dtos";
+import { getSummary } from "../controllers/summary.controller";
 
 const route = Router();
 
@@ -73,5 +74,6 @@ route.patch(
 
 route.post("/unit/:itemId", createUnit);
 route.patch("/unit/:unitId", validateDTO(unitStatusSchema), updateUnit);
+route.get("/summary", getSummary);
 
 export default route;
