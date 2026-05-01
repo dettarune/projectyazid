@@ -16,7 +16,6 @@ export type LoanRequest = {
   purpose: string;
   borrowedDate: string;
   returnDate: string;
-  status?: LoanStatusReq;
 };
 export type UserData = {
   username: string;
@@ -80,6 +79,9 @@ export const loanSchema = Joi.object({
   unitId: Joi.string().required().messages({
     "string.empty": "unitId tidak boleh kosong",
     "any.required": "unitId wajib diisi",
+  }),
+  userId: Joi.string().messages({
+    "string.empty": "userId tidak boleh kosong"
   }),
   purpose: Joi.string().required().messages({
     "string.empty": "purpose tidak boleh kosong",

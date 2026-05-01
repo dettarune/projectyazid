@@ -14,7 +14,7 @@ import { getLoanStatus, makeLoanCode, mapLoanDetail } from "../utils/loan.util";
 import { createNotif } from "./notif.service";
 
 export const recordLoan = async (
-  payload: LoanRequest,
+  payload: LoanRequest, role: string
 ): Promise<LoanResponse> => {
   try {
     const isUnitBorrowed = await prisma.items_Units.findUnique({
@@ -44,10 +44,19 @@ export const recordLoan = async (
       );
     }
 
+    const isUserExist = await prisma.user.findUnique({ where: { id: payload.userId }});
+    if (!isUserExist) throw createError('failed', 404, 'User tidak ditemukan');
+
     const loan = await prisma.$transaction(async (tx) => {
+      await tx.items_Units.update({
+        where: { id: payload.unitId },
+        data: { status: role == 'admin' ? 'dipinjam' : 'dibooking' },
+      });
+      
       const createdLoan = await tx.loan.create({
         data: {
           ...payload,
+          status: role == 'admin' ? 'dipinjam' : 'pending',
           loanCode: makeLoanCode(),
         },
         select: {
@@ -68,14 +77,12 @@ export const recordLoan = async (
           status: true,
         },
       });
-
-      await tx.items_Units.update({
-        where: { id: payload.unitId },
-        data: { status: "dibooking" },
-      });
-
       return createdLoan;
     });
+
+    if (role == 'user') {
+      console.log("NOTIFICATION PROCESS HERE");
+    }
 
     return {
       ...loan,

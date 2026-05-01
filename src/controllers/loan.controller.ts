@@ -14,10 +14,14 @@ import { createError } from "../exceptions/error.exception";
 import { UserRole } from "../dtos/user.dto";
 
 export const createLoan = asyncHandler(async (req: Request, res: Response) => {
-  const userId = getUserFromJWT(req).id;
-  const payload: LoanRequest = { userId, ...req.body };
+  const user = getUserFromJWT(req);
+  if (user.role == 'admin' && !req.body.userId) throw createError('failed', 400, 'userId dibutuhkan');
+  const payload: LoanRequest = {
+    ...req.body,
+    userId: user.role == "admin" ? req.body.userId : user.id,
+  };
 
-  const result = await recordLoan(payload);
+  const result = await recordLoan(payload, user.role);
   return res.status(200).json({
     status: "success",
     statusCode: 200,
@@ -74,7 +78,7 @@ export const rejectLoan = asyncHandler(async (req: Request, res: Response) => {
 export const getLoan = asyncHandler(async (req: Request, res: Response) => {
   const payload: LoanDetailReq = {
     loanId: encodeURIComponent(req.params?.loanId as string),
-    role: getUserFromJWT(req).role as UserRole
+    role: getUserFromJWT(req).role as UserRole,
   };
 
   const result = await getLoanDetail(payload);
@@ -82,18 +86,20 @@ export const getLoan = asyncHandler(async (req: Request, res: Response) => {
     status: "success",
     statusCode: 200,
     message: "Berhasil mengambil detail peminjaman",
-    data: result
-  });
-});
-
-export const confirmReturn = asyncHandler(async (req: Request, res: Response) => {
-  const loanId = encodeURIComponent(req.params?.loanId as string);
-
-  const result = await confirmReturnLoan(loanId);
-  return res.status(200).json({
-    status: "success",
-    statusCode: 200,
-    message: "Pengembalian barang berhasil dikonfirmasi",
     data: result,
   });
 });
+
+export const confirmReturn = asyncHandler(
+  async (req: Request, res: Response) => {
+    const loanId = encodeURIComponent(req.params?.loanId as string);
+
+    const result = await confirmReturnLoan(loanId);
+    return res.status(200).json({
+      status: "success",
+      statusCode: 200,
+      message: "Pengembalian barang berhasil dikonfirmasi",
+      data: result,
+    });
+  },
+);
