@@ -15,10 +15,11 @@ export type PutCategoryReq = {
   categoryName: string;
 };
 
-export type PutLocationReq = {
+export type PatchLocationReq = {
   id: string;
-  locationName: string;
-};
+  locationName?: string;
+  isActive?: boolean;
+}
 
 export type CreateItemReq = {
   name: string;
@@ -83,7 +84,7 @@ export type ItemAvabilityRes = {
   updated_at: Date;
 };
 
-export type UnitStatus = "tersedia" | "dibooking" | "dipinjam" | "perbaikan";
+export type UnitStatus = "tersedia" | "perbaikan";
 
 export type UpdateUnitReq = {
   id: string;
@@ -133,11 +134,11 @@ export const itemSchema = Joi.object({
 
 export const unitStatusSchema = Joi.object({
   status: Joi.string()
-    .valid("tersedia", "dibooking", "dipinjam", "perbaikan")
+    .valid("tersedia", "perbaikan")
     .required()
     .messages({
       "any.required": `"status" wajib diisi`,
-      "any.only": `Harus salah satu dari: tersedia, dibooking, dipinjam, perbaikan`,
+      "any.only": `Harus salah satu dari: tersedia, perbaikan`,
     }),
 });
 

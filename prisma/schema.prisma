@@ -55,10 +55,10 @@ model Item {
 }
 
 model Image {
-  id            String   @id @default(nanoid())
-  imageUrl      String
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
+  id         String   @id @default(nanoid())
+  imageUrl   String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 
   Items Item?
 }
@@ -75,6 +75,7 @@ model Category {
 model Location {
   id           String   @id @default(nanoid())
   locationName String   @unique
+  isActive     Boolean  @default(true)
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
 
@@ -125,7 +126,7 @@ model Loan {
   updated_at   DateTime   @updatedAt
 
   unit Items_Units @relation(fields: [unitId], references: [id])
-  user User        @relation(fields: [userId], references: [id])
+  user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 enum NotifType {
@@ -143,7 +144,7 @@ model Notifications {
   created_at  DateTime  @default(now())
   updated_at  DateTime  @updatedAt
 
-  user User @relation(fields: [user_id], references: [id])
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
 }
 
 enum DamageReportStatus {
@@ -161,6 +162,6 @@ model DamageReport {
   created_at DateTime           @default(now())
   updated_at DateTime           @updatedAt
 
-  user User        @relation(fields: [userId], references: [id])
+  user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   unit Items_Units @relation(fields: [itemUnitId], references: [id])
 }

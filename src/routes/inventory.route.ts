@@ -13,9 +13,9 @@ import {
   createUnit,
   updateItem,
   updateCategory,
-  updateLocation,
   updateItemAvalible,
   updateUnit,
+  patchLocation,
 } from "../controllers/inventory.controller";
 import { validateDTO } from "../middlewares/validation.middleware";
 import {
@@ -48,11 +48,7 @@ route.patch(
 );
 
 route.post("/location", validateDTO(locationSchema), createLocation);
-route.patch(
-  "/location/:locationId",
-  validateDTO(locationSchema),
-  updateLocation,
-);
+route.patch("/location/:locationId", patchLocation);
 
 route.post(
   "/item",

@@ -3,7 +3,6 @@ import express, { Application, NextFunction, Request, Response } from "express";
 import logger from "./configs/logger.config";
 import { errorHandler } from "./exceptions/error-handler.exception";
 import v1Route from "./routes/v1.route";
-import { setupSwagger } from "./configs/swagger.config";
 import { gracefulShutdown } from "./utils/shutdown.util";
 
 configDotenv();
@@ -32,7 +31,6 @@ app.use("/api/v1", v1Route);
 app.use(errorHandler);
 
 const port: number = Number(process.env.PORT) || 3000;
-setupSwagger(app);
 
 const server = app.listen(port, () => {
   console.info(`Server is running on port ${port}`);

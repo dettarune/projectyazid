@@ -1,6 +1,6 @@
 import logger from "../../configs/logger.config";
 import prisma from "../../configs/prisma-client.config";
-import { LocationResponse, PutLocationReq } from "../../dtos/inventory.dtos";
+import { LocationResponse, PatchLocationReq } from "../../dtos/inventory.dtos";
 import { createError } from "../../exceptions/error.exception";
 
 export const addNewLocation = async (
@@ -26,10 +26,10 @@ export const addNewLocation = async (
 export const getAllLocation = async (): Promise<LocationResponse[]> => {
   try {
     return await prisma.location.findMany({
-      select: { id: true, locationName: true },
+      select: { id: true, locationName: true, isActive: true },
       orderBy: {
-        created_at: 'desc'
-      }
+        created_at: "desc",
+      },
     });
   } catch (err: any) {
     logger.error(`getAllLocation service error: ${err.message}`);
@@ -37,24 +37,57 @@ export const getAllLocation = async (): Promise<LocationResponse[]> => {
   }
 };
 
-export const updateLocationById = async (
-  payload: PutLocationReq,
+export const patchLocationById = async (
+  payload: PatchLocationReq,
 ): Promise<LocationResponse> => {
   try {
     const isLocationExist = await prisma.location.findUnique({
-      where: { id: payload.id },
+      where: {
+        id: payload.id,
+      },
     });
 
     if (!isLocationExist)
       throw createError("failed", 404, "Location tidak ditemukan");
 
+    if (payload.isActive === false) {
+      const activeUnit = await prisma.items_Units.count({
+        where: {
+          item: {
+            locationId: payload.id,
+          },
+          status: {
+            in: ["dipinjam", "dibooking"],
+          },
+        },
+      });
+
+      if (activeUnit > 0)
+        throw createError(
+          "failed",
+          400,
+          "Location tidak bisa di non aktifkan, masih ada unit yang dipinjam",
+        );
+    }
+
+    const dataToUpdate: any = {};
+
+    if (payload.locationName !== undefined)
+      dataToUpdate.locationName = payload.locationName;
+    if (payload.isActive !== undefined)
+      dataToUpdate.isActive = payload.isActive;
+
     return await prisma.location.update({
       where: { id: payload.id },
-      data: { locationName: payload.locationName },
-      select: { id: true, locationName: true },
+      data: dataToUpdate,
+      select: {
+        id: true,
+        locationName: true,
+        isActive: true,
+      },
     });
   } catch (err: any) {
-    logger.error(`updateLocationById service error: ${err.message}`);
+    logger.error(`patchLocationById service error: ${err.message}`);
     throw err;
   }
 };

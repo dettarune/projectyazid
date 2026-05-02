@@ -3,9 +3,9 @@ import { asyncHandler } from "../exceptions/async-handler.exception";
 import { createError } from "../exceptions/error.exception";
 import {
   CreateItemReq,
+  PatchLocationReq,
   PutCategoryReq,
   PutItemAvabilityReq,
-  PutLocationReq,
   UpdateItemReq,
   UpdateUnitReq,
 } from "../dtos/inventory.dtos";
@@ -27,7 +27,7 @@ import {
 import {
   addNewLocation,
   getAllLocation,
-  updateLocationById,
+  patchLocationById,
 } from "../services/inventory/location.service";
 
 export const createCategory = asyncHandler(
@@ -103,18 +103,19 @@ export const updateCategory = asyncHandler(
   },
 );
 
-export const updateLocation = asyncHandler(
+export const patchLocation = asyncHandler(
   async (req: Request, res: Response) => {
-    const payload: PutLocationReq = {
+    const payload: PatchLocationReq = {
       id: encodeURIComponent(req.params?.locationId as string),
-      locationName: req.body.locationName,
+      locationName: req.body?.locationName,
+      isActive: req.body?.isActive,
     };
 
-    const result = await updateLocationById(payload);
+    const result = await patchLocationById(payload);
     return res.status(200).json({
       status: "success",
       statusCode: 200,
-      message: "Location berhasil diupdate",
+      message: "Location berhasil di perbarui",
       data: result,
     });
   },
@@ -214,14 +215,14 @@ export const updateItemAvalible = asyncHandler(
 export const updateUnit = asyncHandler(async (req: Request, res: Response) => {
   const payload: UpdateUnitReq = {
     id: encodeURIComponent(req.params?.unitId as string),
-    status: req.body?.status
+    status: req.body?.status,
   };
 
   const result = await updateUnitById(payload);
   return res.status(200).json({
-    status: 'success',
+    status: "success",
     statusCode: 200,
-    message: 'Status unit berhasil di update',
-    data: result
+    message: "Status unit berhasil di update",
+    data: result,
   });
 });
