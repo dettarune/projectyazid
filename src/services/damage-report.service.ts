@@ -6,6 +6,7 @@ import {
   ReportResponse,
 } from "../dtos/damage-report.dto";
 import { createError } from "../exceptions/error.exception";
+import { sendNotifToUser } from "./notif.service";
 
 export const createDamageReport = async (
   payload: CreateReportReq,
@@ -117,11 +118,19 @@ export const updateReportById = async (
     });
 
     if (payload.status === "diproses") {
-
+      sendNotifToUser({
+        title: "Aduan ditindak lanjuti",
+        body: "Laporan sedang ditindak lanjuti",
+        user_id: updatedStatus.user.id
+      }, 'damage')
     }
 
     if (payload.status === "selesai") {
-
+      sendNotifToUser({
+        title: "Aduan sudah selesai",
+        body: "Laporan sudah selesai ditindak lanjuti",
+        user_id: updatedStatus.user.id
+      }, 'damage')
     }
 
     return {

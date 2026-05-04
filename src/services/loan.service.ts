@@ -214,7 +214,7 @@ export const acceptLoanById = async (loanId: string): Promise<LoanResponse> => {
 
     const unitLocation = await prisma.location.findUnique({
       where: {
-        id: acceptedLoan.unit.item.id
+        id: acceptedLoan.unit.item.locationId
       },
       select: {
         locationName: true

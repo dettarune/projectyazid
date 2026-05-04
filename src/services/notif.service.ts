@@ -8,6 +8,7 @@ export const saveFCMToken = async (payload: CreateFCMToken) => {
     return prisma.fCM_Token.upsert({
       where: { token: payload.token },
       update: {
+        user_id: payload.user_id,
         token: payload.token
       },
       create: payload,
