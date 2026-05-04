@@ -19,7 +19,7 @@ import {
   makeLoanCode,
   mapLoanDetail,
 } from "../utils/loan.util";
-import { createNotif } from "./notif.service";
+import { sendNotifToAdmin, sendNotifToUser } from "./notif.service";
 
 export const recordLoan = async (
   payload: LoanRequest,
@@ -102,7 +102,12 @@ export const recordLoan = async (
     });
 
     if (role == "user") {
-      logger.info("Kirim notifikasi ke admin");
+      await sendNotifToAdmin({
+        title: "Testing record loan",
+        body: "Oke boss",
+        user_id: payload.userId,
+        loanId: loan.id,
+      });
     }
 
     return {
@@ -207,16 +212,20 @@ export const acceptLoanById = async (loanId: string): Promise<LoanResponse> => {
       });
     });
 
-    const unitLocation = await prisma.location.findFirst({
-      where: { id: acceptedLoan.unit.item.locationId },
-      select: { locationName: true },
+    const unitLocation = await prisma.location.findUnique({
+      where: {
+        id: acceptedLoan.unit.item.id
+      },
+      select: {
+        locationName: true
+      }
     });
-    await createNotif({
-      user_id: acceptedLoan.user.id,
-      title: "Peminjaman Disetujui",
-      description: `Permintaan pinjam ${acceptedLoan.unit.item.name} telah disetujui. Silahkan ambil barang di ${unitLocation?.locationName}`,
-      type: "inventaris",
-    });
+
+    sendNotifToUser({
+      title: 'Pengajuan disetujui',
+      body: `Unit barang bisa di ambil di ${unitLocation?.locationName}`,
+      user_id: acceptedLoan.user.id
+    }, "loan");
 
     return {
       ...acceptedLoan,
@@ -273,12 +282,13 @@ export const rejectLoanById = async (
     if (!payload.reason || payload.reason == undefined) {
       payload.reason = "Ditolak tanpa alasan";
     }
-    await createNotif({
-      user_id: rejectedLoan.user.id,
-      title: "Peminjaman ditolak",
-      description: payload.reason,
-      type: "inventaris",
-    });
+
+    sendNotifToUser({
+      title: 'Pengajuan ditolak',
+      body: payload.reason,
+      user_id: rejectedLoan.user.id
+    }, "loan");
+    
     return {
       reason: payload.reason,
       ...rejectedLoan,

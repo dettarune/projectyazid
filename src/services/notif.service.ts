@@ -1,68 +1,111 @@
+import admin from "../configs/firebase.config";
 import logger from "../configs/logger.config";
 import prisma from "../configs/prisma-client.config";
+import { CreateFCMToken, CreateNotifReq } from "../dtos/notif.dtos";
 
-type CreateNotifDTO = {
-  user_id: string;
-  title: string;
-  description: string;
-  type: "inventaris" | "damage_report";
-  status?: boolean;
-};
-
-export const createNotif = async (payload: CreateNotifDTO) => {
+export const saveFCMToken = async (payload: CreateFCMToken) => {
   try {
-    return await prisma.notifications.create({
-      data: { ...payload, status: false },
+    return prisma.fCM_Token.upsert({
+      where: { token: payload.token },
+      update: {
+        token: payload.token
+      },
+      create: payload,
+      select: {
+        id: true
+      }
     });
   } catch (err: any) {
-    logger.error(`createNotif service error: ${err.message}`);
-    throw err;
+    logger.error(`saveFCMToken service error: ${err.message}`);
   }
 };
 
-export const getNotifByUserId = async (
-  user_id: string,
-): Promise<CreateNotifDTO[]> => {
+export const createNewNotif = async (payload: CreateNotifReq) => {
   try {
-    return await prisma.notifications.findMany({
-      where: { user_id },
-      select: {
-        id: true,
-        user_id: true,
-        title: true,
-        description: true,
-        type: true,
-        status: true,
+    return prisma.notifications.create({
+      data: { ...payload },
+    });
+  } catch (err: any) {
+    logger.error(`createNewNotif service error: ${err.message}`);
+  }
+};
+
+export const sendNotifToAdmin = async (payload: CreateNotifReq): Promise<void> => {
+  try {
+    const { loanId, ...anotherData } = payload;
+
+    const token = await prisma.fCM_Token.findMany({
+      where: {
+        user: {
+          role: "admin",
+        },
       },
-      take: 10,
+      select: {
+        token: true,
+      },
+    });
+
+    if (token.length === 0) {
+      logger.error(`No FCM token`);
+      return;
+    }
+
+    const message = {
+      notification: {
+        title: anotherData.title,
+        body: anotherData.body,
+      },
+      data: {
+        loanId: String(loanId),
+      },
+      tokens: token.map((t) => t.token),
+    };
+
+    const response = await admin.messaging().sendEachForMulticast(message);
+    await createNewNotif(anotherData);
+
+    logger.info(`notification successfully send ${response.responses}`);
+  } catch (err: any) {
+    logger.error(`sendNotifToAdmin service error: ${err.message}`);
+  }
+};
+
+export const sendNotifToUser = async (
+  payload: CreateNotifReq,
+  type: "loan" | "damage"
+): Promise<void> => {
+  try {
+    const tokenData = await prisma.fCM_Token.findFirst({
+      where: { user_id: payload.user_id },
       orderBy: {
         created_at: "desc",
       },
-    });
-  } catch (err: any) {
-    logger.error(`getNotifByUserId service error: ${err.message}`);
-    throw err;
-  }
-};
-
-export const readNotifById = async (id: string): Promise<CreateNotifDTO> => {
-  try {
-    return await prisma.notifications.update({
-      where: { id },
-      data: {
-        status: true,
-      },
       select: {
-        id: true,
-        user_id: true,
-        title: true,
-        description: true,
-        type: true,
-        status: true,
+        token: true,
       },
     });
+
+    if (!tokenData) {
+      logger.warn("No FCM token");
+      return;
+    }
+
+    const message = {
+      notification: {
+        title: payload.title,
+        body: payload.body,
+      },
+      data: {
+        loanId: String(payload.loanId),
+        role: String(type),
+      },
+      token: tokenData.token,
+    };
+
+    const response = await admin.messaging().send(message);
+
+    logger.info("Notification sent", response);
   } catch (err: any) {
-    logger.error(`readNotifById service error: ${err.message}`);
-    throw err;
+    logger.error(`sendNotifToUser service error: ${err.message}`);
   }
 };
