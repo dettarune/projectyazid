@@ -15,17 +15,24 @@ import { UserRole } from "../dtos/user.dto";
 
 export const createLoan = asyncHandler(async (req: Request, res: Response) => {
   const user = getUserFromJWT(req);
-  if (user.role == 'admin' && !req.body.userId) throw createError('failed', 400, 'userId dibutuhkan');
+
+  if (user.role == "admin" && !req.body.userId) {
+    throw createError("failed", 400, "userId dibutuhkan");
+  }
+
+  const userId = user.role == "admin" ? req.body.userId : user.id;
+
   const payload: LoanRequest = {
     ...req.body,
-    userId: user.role == "admin" ? req.body.userId : user.id,
+    userId,
+    role: user.role,
   };
 
-  const result = await recordLoan(payload, user.role);
+  const result = await recordLoan(payload);
   return res.status(200).json({
     status: "success",
     statusCode: 200,
-    message: "Berhasil mencatat pinjaman baru",
+    message: "Berhasil mencatat data peminjaman baru",
     data: result,
   });
 });

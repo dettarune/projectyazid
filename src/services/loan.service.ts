@@ -1,3 +1,4 @@
+import { UnitStatus } from "@prisma/client";
 import logger from "../configs/logger.config";
 import prisma from "../configs/prisma-client.config";
 import {
@@ -6,57 +7,78 @@ import {
   LoanDetailRes,
   LoanRequest,
   LoanResponse,
+  LoanStatus,
   RejectedLoanReq,
   RejectedLoanRes,
 } from "../dtos/loan.dto";
 import { createError } from "../exceptions/error.exception";
-import { getLoanStatus, makeLoanCode, mapLoanDetail } from "../utils/loan.util";
+import {
+  formatDate,
+  getLoanStatus,
+  getUnitErrMessage,
+  makeLoanCode,
+  mapLoanDetail,
+} from "../utils/loan.util";
 import { createNotif } from "./notif.service";
 
 export const recordLoan = async (
-  payload: LoanRequest, role: string
+  payload: LoanRequest,
 ): Promise<LoanResponse> => {
   try {
-    const isUnitBorrowed = await prisma.items_Units.findUnique({
-      where: { id: payload.unitId },
-      select: {
-        status: true,
-      },
-    });
+    const now = new Date().setHours(0, 0, 0, 0);
+    const borrowedDate = new Date(payload.borrowedDate).setHours(0, 0, 0, 0);
 
-    if (!isUnitBorrowed)
-      throw createError("failed", 404, "Unit barang tidak ditemukan");
-
-    if (isUnitBorrowed && isUnitBorrowed.status == "dipinjam") {
-      throw createError("failed", 409, "Unit barang sedang dipinjam");
-    }
-
-    if (isUnitBorrowed.status == "dibooking")
-      throw createError("failed", 400, "Unit barang sudah dibooking");
-
-    const now = new Date();
-    const borrowedDate = new Date(payload.borrowedDate);
-    if (borrowedDate < now) {
+    if (now < borrowedDate) {
       throw createError(
         "failed",
         400,
-        "Tanggal pinjam tidak boleh lebih dari hari ini",
+        "Tanggal pinjam tidak boleh sebelum hari ini",
       );
     }
 
-    const isUserExist = await prisma.user.findUnique({ where: { id: payload.userId }});
-    if (!isUserExist) throw createError('failed', 404, 'User tidak ditemukan');
+    const { role, ...anotherData } = payload;
+
+    const unitStatus: UnitStatus =
+      payload.role == "admin" ? "dipinjam" : "dibooking";
+
+    const loanStatus: LoanStatus =
+      payload.role == "admin" ? "dipinjam" : "pending";
+
+    const isUserExist = await prisma.user.findUnique({
+      where: { id: payload.userId },
+    });
+
+    if (!isUserExist) throw createError("failed", 404, "User tidak ditemukan");
 
     const loan = await prisma.$transaction(async (tx) => {
-      await tx.items_Units.update({
-        where: { id: payload.unitId },
-        data: { status: role == 'admin' ? 'dipinjam' : 'dibooking' },
-      });
-      
-      const createdLoan = await tx.loan.create({
+      const update = await tx.items_Units.updateMany({
+        where: {
+          id: payload.unitId,
+          status: "tersedia",
+        },
         data: {
-          ...payload,
-          status: role == 'admin' ? 'dipinjam' : 'pending',
+          status: unitStatus,
+        },
+      });
+
+      if (update.count == 0) {
+        const currentUnit = await tx.items_Units.findUnique({
+          where: { id: payload.unitId },
+          select: {
+            status: true,
+          },
+        });
+        throw createError(
+          "failed",
+          400,
+          getUnitErrMessage(currentUnit?.status),
+        );
+      }
+
+      return await tx.loan.create({
+        data: {
+          ...anotherData,
+          status: loanStatus,
           loanCode: makeLoanCode(),
         },
         select: {
@@ -77,17 +99,16 @@ export const recordLoan = async (
           status: true,
         },
       });
-      return createdLoan;
     });
 
-    if (role == 'user') {
-      console.log("NOTIFICATION PROCESS HERE");
+    if (role == "user") {
+      logger.info("Kirim notifikasi ke admin");
     }
 
     return {
       ...loan,
-      borrowedDate: loan.borrowedDate.toLocaleDateString(),
-      returnDate: loan.returnDate.toLocaleDateString(),
+      borrowedDate: formatDate(loan.borrowedDate),
+      returnDate: formatDate(loan.returnDate),
     };
   } catch (err: any) {
     logger.error(`recordLoan service error: ${err.message}`);
@@ -125,8 +146,8 @@ export const getAllLoanRecord = async (
 
     return loans.map((l) => ({
       ...l,
-      borrowedDate: l.borrowedDate.toLocaleDateString(),
-      returnDate: l.returnDate.toLocaleDateString(),
+      borrowedDate: formatDate(l.borrowedDate),
+      returnDate: formatDate(l.returnDate),
       status: getLoanStatus({ status: l.status, returnDate: l.returnDate }),
     }));
   } catch (err: any) {

@@ -2,16 +2,17 @@ import Joi from "joi";
 import { UserRole } from "./user.dto";
 
 export type LoanStatusReq = "pending" | "dipinjam" | "dikembalikan" | "ditolak";
-export type LoanStatusRes =
+export type LoanStatus =
   | "pending"
   | "dipinjam"
   | "dikembalikan"
   | "ditolak"
   | "terlambat";
-type UnitStatus = "tersedia" | "dibooking" | "dipinjam" | "perbaikan";
+export type UnitStatus = "tersedia" | "dibooking" | "dipinjam" | "perbaikan";
 
 export type LoanRequest = {
   userId: string;
+  role: UserRole;
   unitId: string;
   purpose: string;
   borrowedDate: string;
@@ -38,7 +39,7 @@ export type LoanResponse = {
   unit: UnitData;
   borrowedDate: string;
   returnDate: string;
-  status: LoanStatusRes;
+  status: LoanStatus;
 };
 
 export type RejectedLoanReq = {
@@ -49,7 +50,7 @@ export type RejectedLoanReq = {
 export type RejectedLoanRes = {
   id: string;
   loanCode: string;
-  status: LoanStatusRes;
+  status: LoanStatus;
   reason: string;
 };
 
@@ -60,7 +61,7 @@ export type LoanDetailReq = {
 
 export type LoanDetailRes = {
   id: string;
-  status: LoanStatusRes;
+  status: LoanStatus;
   loanCode: string;
   borrowedDate: string;
   returnDate: string;
