@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../exceptions/async-handler.exception";
 import { getUserFromJWT } from "../utils/auth.util";
-import { saveFCMToken } from "../services/notif.service";
+import { getNotifByUser, saveFCMToken } from "../services/notif.service";
 
 export const createFCMToken = asyncHandler(
   async (req: Request, res: Response) => {
@@ -18,4 +18,18 @@ export const createFCMToken = asyncHandler(
       data: result
     });
   },
+);
+
+export const getNotif = asyncHandler(
+  async (req: Request, res: Response) => {
+    const user = getUserFromJWT(req);
+
+    const result = await getNotifByUser(user.id, user.role);
+    return res.status(200).json({
+      status: "success",
+      statusCode: 200,
+      message: "Data notifikasi berhasil diambil",
+      data: result
+    });
+  }
 );

@@ -119,16 +119,16 @@ export const updateReportById = async (
 
     if (payload.status === "diproses") {
       sendNotifToUser({
-        title: "Aduan ditindak lanjuti",
-        body: "Laporan sedang ditindak lanjuti",
+        title: "Aduan Diproses",
+        body: "Laporan sedang dalam proses penanganan",
         user_id: updatedStatus.user.id
       }, 'damage')
     }
 
     if (payload.status === "selesai") {
       sendNotifToUser({
-        title: "Aduan sudah selesai",
-        body: "Laporan sudah selesai ditindak lanjuti",
+        title: "Aduan Selesai",
+        body: "Lapora seudah selesai ditangani",
         user_id: updatedStatus.user.id
       }, 'damage')
     }

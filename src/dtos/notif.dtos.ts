@@ -5,11 +5,24 @@ export type CreateFCMToken = {
     user_id: string;
 };
 
-export type CreateNotifReq = {
+export type UserNotifReq = {
     user_id: string;
     title: string;
     body: string;
     loanId?: string;
+}
+
+export type AdminNotifReq = {
+    title: string;
+    body: string;
+    loanId: string;
+}
+
+export type NotifReq = {
+    id: string;
+    title: string;
+    body: string;
+    isRead: boolean;
 }
 
 export const fcmTokenSchema = Joi.object({

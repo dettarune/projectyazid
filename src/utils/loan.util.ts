@@ -60,8 +60,8 @@ export const mapLoanDetail = (
     id: loan.id,
     status: loan.status,
     loanCode: loan.loanCode,
-    borrowedDate: loan.borrowedDate.toLocaleDateString(),
-    returnDate: loan.returnDate.toLocaleDateString(),
+    borrowedDate: formatDate(loan.borrowedDate),
+    returnDate: formatDate(loan.returnDate),
 
     unit: {
       id: loan.unit.id,

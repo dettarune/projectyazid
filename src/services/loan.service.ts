@@ -25,10 +25,10 @@ export const recordLoan = async (
   payload: LoanRequest,
 ): Promise<LoanResponse> => {
   try {
-    const now = new Date().setHours(0, 0, 0, 0);
-    const borrowedDate = new Date(payload.borrowedDate).setHours(0, 0, 0, 0);
+    const now = new Date();
+    const borrowedDate = new Date(payload.borrowedDate);
 
-    if (now < borrowedDate) {
+    if (borrowedDate < now) {
       throw createError(
         "failed",
         400,
@@ -103,9 +103,8 @@ export const recordLoan = async (
 
     if (role == "user") {
       await sendNotifToAdmin({
-        title: "Testing record loan",
-        body: "Oke boss",
-        user_id: payload.userId,
+        title: "Pengajuan Pinjaman Baru",
+        body: `${loan.user.username} mengajukan pinjam "${loan.unit.item.name}" untuk tanggal ${formatDate(loan.borrowedDate)}`,
         loanId: loan.id,
       });
     }
@@ -214,23 +213,26 @@ export const acceptLoanById = async (loanId: string): Promise<LoanResponse> => {
 
     const unitLocation = await prisma.location.findUnique({
       where: {
-        id: acceptedLoan.unit.item.locationId
+        id: acceptedLoan.unit.item.locationId,
       },
       select: {
-        locationName: true
-      }
+        locationName: true,
+      },
     });
 
-    sendNotifToUser({
-      title: 'Pengajuan disetujui',
-      body: `Unit barang bisa di ambil di ${unitLocation?.locationName}`,
-      user_id: acceptedLoan.user.id
-    }, "loan");
+    sendNotifToUser(
+      {
+        title: "Pengajuan Disetujui",
+        body: `Barang "${acceptedLoan.unit.item.name}" sudah bisa diambil di "${unitLocation?.locationName}"`,
+        user_id: acceptedLoan.user.id,
+      },
+      "loan",
+    );
 
     return {
       ...acceptedLoan,
-      borrowedDate: acceptedLoan.borrowedDate.toLocaleDateString(),
-      returnDate: acceptedLoan.returnDate.toLocaleDateString(),
+      borrowedDate: formatDate(acceptedLoan.borrowedDate),
+      returnDate: formatDate(acceptedLoan.returnDate),
     };
   } catch (err: any) {
     logger.error(`acceptLoanById service error: ${err.message}`);
@@ -279,16 +281,17 @@ export const rejectLoanById = async (
       });
     });
 
-    if (!payload.reason || payload.reason == undefined) {
-      payload.reason = "Ditolak tanpa alasan";
-    }
+    const reason = payload.reason || "Ditolak tanpa alasan";
 
-    sendNotifToUser({
-      title: 'Pengajuan ditolak',
-      body: payload.reason,
-      user_id: rejectedLoan.user.id
-    }, "loan");
-    
+    sendNotifToUser(
+      {
+        title: "Pengajuan Ditolak",
+        body: reason,
+        user_id: rejectedLoan.user.id,
+      },
+      "loan",
+    );
+
     return {
       reason: payload.reason,
       ...rejectedLoan,
@@ -387,7 +390,7 @@ export const confirmReturnLoan = async (
     });
     return {
       ...confirmed,
-      returnedAt: new Date().toLocaleDateString(),
+      returnedAt: formatDate(new Date().toLocaleDateString()),
     };
   } catch (err: any) {
     logger.error(`confirmReturnLoan service error: ${err.message}`);
