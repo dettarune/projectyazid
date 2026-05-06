@@ -1,11 +1,11 @@
 import logger from "../../configs/logger.config";
 import prisma from "../../configs/prisma-client.config";
-import { CategoryResponse, PutCategoryReq } from "../../dtos/inventory.dtos";
+import { CategoryRes, PutCategoryReq } from "../../dtos/inventory.dtos";
 import { createError } from "../../exceptions/error.exception";
 
 export const addNewCategory = async (
   categoryName: string,
-): Promise<CategoryResponse> => {
+): Promise<CategoryRes> => {
   try {
     const isCategoryExist = await prisma.category.findUnique({
       where: { categoryName },
@@ -23,7 +23,7 @@ export const addNewCategory = async (
   }
 };
 
-export const getAllCategory = async (): Promise<CategoryResponse[]> => {
+export const getAllCategory = async (): Promise<CategoryRes[]> => {
   try {
     return await prisma.category.findMany({
       select: { id: true, categoryName: true },
@@ -39,7 +39,7 @@ export const getAllCategory = async (): Promise<CategoryResponse[]> => {
 
 export const updateCategoryById = async (
   payload: PutCategoryReq,
-): Promise<CategoryResponse> => {
+): Promise<CategoryRes> => {
   try {
     const isCategoryExist = await prisma.category.findUnique({
       where: { id: payload.id },

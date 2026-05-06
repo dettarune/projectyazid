@@ -1,11 +1,11 @@
 import logger from "../../configs/logger.config";
 import prisma from "../../configs/prisma-client.config";
-import { LocationResponse, PatchLocationReq } from "../../dtos/inventory.dtos";
+import { LocationRes, PatchLocationReq } from "../../dtos/inventory.dtos";
 import { createError } from "../../exceptions/error.exception";
 
 export const addNewLocation = async (
   locationName: string,
-): Promise<LocationResponse> => {
+): Promise<LocationRes> => {
   try {
     const isLocationExist = await prisma.location.findUnique({
       where: { locationName },
@@ -23,7 +23,7 @@ export const addNewLocation = async (
   }
 };
 
-export const getAllLocation = async (): Promise<LocationResponse[]> => {
+export const getAllLocation = async (): Promise<LocationRes[]> => {
   try {
     return await prisma.location.findMany({
       select: { id: true, locationName: true, isActive: true },
@@ -39,7 +39,7 @@ export const getAllLocation = async (): Promise<LocationResponse[]> => {
 
 export const patchLocationById = async (
   payload: PatchLocationReq,
-): Promise<LocationResponse> => {
+): Promise<LocationRes> => {
   try {
     const isLocationExist = await prisma.location.findUnique({
       where: {

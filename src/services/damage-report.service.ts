@@ -3,14 +3,14 @@ import prisma from "../configs/prisma-client.config";
 import {
   CreateReportReq,
   PatchReportStatus,
-  ReportResponse,
+  ReportRes,
 } from "../dtos/damage-report.dto";
 import { createError } from "../exceptions/error.exception";
 import { sendNotifToUser } from "./notif.service";
 
 export const createDamageReport = async (
   payload: CreateReportReq,
-): Promise<ReportResponse> => {
+): Promise<ReportRes> => {
   try {
     const [user, unit] = await Promise.all([
       prisma.user.findUnique({ where: { id: payload.userId } }),
@@ -53,7 +53,7 @@ export const createDamageReport = async (
 
 export const getAllDamageReport = async (
   userId?: string,
-): Promise<ReportResponse[]> => {
+): Promise<ReportRes[]> => {
   try {
     const reports = await prisma.damageReport.findMany({
       where: userId ? { userId } : {},
@@ -90,7 +90,7 @@ export const getAllDamageReport = async (
 
 export const updateReportById = async (
   payload: PatchReportStatus,
-): Promise<ReportResponse> => {
+): Promise<ReportRes> => {
   try {
     console.log(payload);
     const isReportExist = await prisma.damageReport.findUnique({

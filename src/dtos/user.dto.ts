@@ -9,7 +9,7 @@ export type CreateUserReq = {
   role: UserRole;
 };
 
-export type UserResponse = {
+export type UserRes = {
   id: string,
   username: string;
   email: string;

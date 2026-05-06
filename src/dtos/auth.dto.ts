@@ -1,16 +1,18 @@
 import Joi, { ObjectSchema } from "joi";
+import { UserRole } from "./user.dto";
 
-export type LoginRequest = {
+export type LoginReq = {
     username: string,
     password: string
 };
 
-export type LoginResponse = {
+export type LoginRes = {
   accesToken: string;
-  role: "user" | "admin";
+  role: UserRole;
 };
 
-export type ResetPassRequest = {
+export type ResetPassReq = {
+    userId: string;
     passwordLama: string,
     passwordBaru: string
 };

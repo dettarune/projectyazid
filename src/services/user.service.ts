@@ -1,6 +1,6 @@
 import logger from "../configs/logger.config";
 import prisma from "../configs/prisma-client.config";
-import { CreateUserReq, UserResponse } from "../dtos/user.dto";
+import { CreateUserReq, UserRes } from "../dtos/user.dto";
 import { createError } from "../exceptions/error.exception";
 import { makeUserPassword } from "../utils/auth.util";
 import { hashPassword } from "../utils/hash.util";
@@ -8,7 +8,7 @@ import { sendUserCredential } from "./mail.service";
 
 export const createNewUser = async (
   payload: CreateUserReq,
-): Promise<UserResponse> => {
+): Promise<UserRes> => {
   try {
     const { username, email, phone, role } = payload;
 
@@ -81,7 +81,7 @@ export const deleteUserById = async (userId: string): Promise<string> => {
   }
 };
 
-export const getUsersList = async (): Promise<UserResponse[]> => {
+export const getUsersList = async (): Promise<UserRes[]> => {
   try {
     return await prisma.user.findMany({
       select: {
@@ -98,7 +98,7 @@ export const getUsersList = async (): Promise<UserResponse[]> => {
   }
 };
 
-export const getProfileById = async (userId: string): Promise<UserResponse> => {
+export const getProfileById = async (userId: string): Promise<UserRes> => {
   try {
     const userProfile = await prisma.user.findFirst({
       where: {

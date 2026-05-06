@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../exceptions/async-handler.exception";
 import { getUserFromJWT } from "../utils/auth.util";
-import { LoanDetailReq, LoanRequest, RejectedLoanReq } from "../dtos/loan.dto";
+import { LoanDetailReq, LoanReq, RejectLoanReq } from "../dtos/loan.dto";
 import {
   acceptLoanById,
   confirmReturnLoan,
@@ -22,7 +22,7 @@ export const createLoan = asyncHandler(async (req: Request, res: Response) => {
 
   const userId = user.role == "admin" ? req.body.userId : user.id;
 
-  const payload: LoanRequest = {
+  const payload: LoanReq = {
     ...req.body,
     userId,
     role: user.role,
@@ -68,7 +68,7 @@ export const acceptLoan = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const rejectLoan = asyncHandler(async (req: Request, res: Response) => {
-  const payload: RejectedLoanReq = {
+  const payload: RejectLoanReq = {
     loanId: encodeURIComponent(req.params?.loanId as string),
     reason: req.body?.reason,
   };

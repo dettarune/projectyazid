@@ -1,10 +1,10 @@
 import logger from "../../configs/logger.config";
 import prisma from "../../configs/prisma-client.config";
-import { UnitResponse, UpdateUnitReq } from "../../dtos/inventory.dtos";
+import { UnitRes, UpdateUnitReq } from "../../dtos/inventory.dtos";
 import { createError } from "../../exceptions/error.exception";
 import { makeUnitCode } from "../../utils/inventory.util";
 
-export const addNewUnit = async (itemId: string): Promise<UnitResponse> => {
+export const addNewUnit = async (itemId: string): Promise<UnitRes> => {
   try {
     const isItemExist = await prisma.item.findUnique({
       where: { id: itemId },
@@ -47,7 +47,7 @@ export const addNewUnit = async (itemId: string): Promise<UnitResponse> => {
 
 export const updateUnitById = async (
   payload: UpdateUnitReq,
-): Promise<UnitResponse> => {
+): Promise<UnitRes> => {
   try {
     const isUnitExist = await prisma.items_Units.findUnique({
       where: { id: payload.id },

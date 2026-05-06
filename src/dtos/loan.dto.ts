@@ -10,7 +10,7 @@ export type LoanStatus =
   | "terlambat";
 export type UnitStatus = "tersedia" | "dibooking" | "dipinjam" | "perbaikan";
 
-export type LoanRequest = {
+export type LoanReq = {
   userId: string;
   role: UserRole;
   unitId: string;
@@ -32,7 +32,7 @@ type UnitData = {
   status: UnitStatus;
   item: ItemData;
 };
-export type LoanResponse = {
+export type LoanRes = {
   id: string;
   loanCode: string;
   user: UserData;
@@ -42,12 +42,12 @@ export type LoanResponse = {
   status: LoanStatus;
 };
 
-export type RejectedLoanReq = {
+export type RejectLoanReq = {
   reason: string;
   loanId: string;
 };
 
-export type RejectedLoanRes = {
+export type RejectLoanRes = {
   id: string;
   loanCode: string;
   status: LoanStatus;
@@ -65,8 +65,8 @@ export type LoanDetailRes = {
   loanCode: string;
   borrowedDate: string;
   returnDate: string;
-  user?: UserData; // For admin
-  purpose?: string; // For admin
+  user?: UserData;
+  purpose?: string; 
   unit: UnitData;
 };
 

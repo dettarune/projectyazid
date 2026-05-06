@@ -5,11 +5,11 @@ import {
   ConfirmReturnRes,
   LoanDetailReq,
   LoanDetailRes,
-  LoanRequest,
-  LoanResponse,
+  LoanReq,
+  LoanRes,
   LoanStatus,
-  RejectedLoanReq,
-  RejectedLoanRes,
+  RejectLoanReq,
+  RejectLoanRes,
 } from "../dtos/loan.dto";
 import { createError } from "../exceptions/error.exception";
 import {
@@ -21,9 +21,7 @@ import {
 } from "../utils/loan.util";
 import { sendNotifToAdmin, sendNotifToUser } from "./notif.service";
 
-export const recordLoan = async (
-  payload: LoanRequest,
-): Promise<LoanResponse> => {
+export const recordLoan = async (payload: LoanReq): Promise<LoanRes> => {
   try {
     const now = new Date();
     const borrowedDate = new Date(payload.borrowedDate);
@@ -84,6 +82,7 @@ export const recordLoan = async (
         select: {
           id: true,
           loanCode: true,
+          status: true,
           user: {
             select: { username: true, phone: true },
           },
@@ -96,7 +95,6 @@ export const recordLoan = async (
           },
           borrowedDate: true,
           returnDate: true,
-          status: true,
         },
       });
     });
@@ -120,9 +118,7 @@ export const recordLoan = async (
   }
 };
 
-export const getAllLoanRecord = async (
-  userId?: string,
-): Promise<LoanResponse[]> => {
+export const getAllLoanRecord = async (userId?: string): Promise<LoanRes[]> => {
   try {
     const loans = await prisma.loan.findMany({
       where: userId ? { userId } : {},
@@ -160,7 +156,7 @@ export const getAllLoanRecord = async (
   }
 };
 
-export const acceptLoanById = async (loanId: string): Promise<LoanResponse> => {
+export const acceptLoanById = async (loanId: string): Promise<LoanRes> => {
   try {
     const isLoanExist = await prisma.loan.findUnique({
       where: {
@@ -224,7 +220,7 @@ export const acceptLoanById = async (loanId: string): Promise<LoanResponse> => {
       title: "Pengajuan Disetujui",
       body: `Barang "${acceptedLoan.unit.item.name}" sudah bisa diambil di "${unitLocation?.locationName}"`,
       userId: acceptedLoan.user.id,
-      type: 'loan'
+      type: "loan",
     });
 
     return {
@@ -239,8 +235,8 @@ export const acceptLoanById = async (loanId: string): Promise<LoanResponse> => {
 };
 
 export const rejectLoanById = async (
-  payload: RejectedLoanReq,
-): Promise<RejectedLoanRes> => {
+  payload: RejectLoanReq,
+): Promise<RejectLoanRes> => {
   try {
     const isLoanExist = await prisma.loan.findUnique({
       where: {
@@ -280,13 +276,13 @@ export const rejectLoanById = async (
     });
 
     const reason = payload.reason || "Ditolak tanpa alasan";
-    
+
     sendNotifToUser({
       title: "Pengajuan Ditolak",
       body: reason,
       userId: rejectedLoan.user.id,
-      type: 'loan'
-    })
+      type: "loan",
+    });
 
     return {
       reason: payload.reason,

@@ -3,8 +3,7 @@ import prisma from "../../configs/prisma-client.config";
 import {
   CreateItemReq,
   ItemAvabilityRes,
-  ItemDetailResponse,
-  ItemResponse,
+  ItemRes,
   PutItemAvabilityReq,
   UpdateItemReq,
 } from "../../dtos/inventory.dtos";
@@ -17,9 +16,7 @@ import {
 } from "../../utils/inventory.util";
 import { createImage, updateImage } from "../image.service";
 
-export const addNewItem = async (
-  payload: CreateItemReq,
-): Promise<ItemResponse> => {
+export const addNewItem = async (payload: CreateItemReq): Promise<ItemRes> => {
   try {
     const { name, description, categoryId, locationId, initialStock } = payload;
 
@@ -36,7 +33,7 @@ export const addNewItem = async (
 
     const item = await prisma.$transaction(async (tx) => {
       const imageRecord = await tx.image.create({
-        data: { imageUrl }
+        data: { imageUrl },
       });
       const createdItem = await tx.item.create({
         data: {
@@ -70,8 +67,7 @@ export const addNewItem = async (
   }
 };
 
-export const getAllItem = async (role: UserRole): Promise<ItemResponse[]> => {
-  // unit count
+export const getAllItem = async (role: UserRole): Promise<ItemRes[]> => {
   try {
     const items = await prisma.item.findMany({
       where: {
@@ -109,7 +105,7 @@ export const getAllItem = async (role: UserRole): Promise<ItemResponse[]> => {
   }
 };
 
-export const getItemById = async (id: string): Promise<ItemDetailResponse> => {
+export const getItemById = async (id: string): Promise<ItemRes> => {
   try {
     const isItemExist = await prisma.item.findFirst({
       where: { id },
@@ -151,7 +147,7 @@ export const getItemById = async (id: string): Promise<ItemDetailResponse> => {
 export const updateItemById = async (
   id: string,
   payload: UpdateItemReq,
-): Promise<ItemResponse> => {
+): Promise<ItemRes> => {
   try {
     const isItemExist = await prisma.item.findUnique({
       where: { id },
@@ -169,8 +165,8 @@ export const updateItemById = async (
         where: { id: isItemExist.image.id },
         data: {
           imageUrl: updatedImage,
-        }
-      })
+        },
+      });
     }
 
     let updatedItem: any;
@@ -243,4 +239,4 @@ export const putItemAvabilityById = async (
     logger.error(`putItemAvabilityById service error: ${err.message}`);
     throw err;
   }
-}
+};

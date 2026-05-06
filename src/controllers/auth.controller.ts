@@ -1,11 +1,11 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../exceptions/async-handler.exception";
-import { LoginRequest, ResetPassRequest } from "../dtos/auth.dto";
+import { LoginReq } from "../dtos/auth.dto";
 import { authLogin, authResetPassword } from "../services/auth.service";
 import { getUserFromJWT } from "../utils/auth.util";
 
 export const login = asyncHandler(async (req: Request, res: Response) => {
-  const result = await authLogin(req.body as LoginRequest);
+  const result = await authLogin(req?.body as LoginReq);
 
   return res.status(200).json({
     status: "success",
@@ -19,10 +19,10 @@ export const resetPassword = asyncHandler(
   async (req: Request, res: Response) => {
     const getUserId = getUserFromJWT(req);
 
-    const result = await authResetPassword(
-      req.body as ResetPassRequest,
-      getUserId.id,
-    );
+    const result = await authResetPassword({
+      ...req.body,
+      userId: getUserId.id,
+    });
 
     return res.status(200).json({
       status: "success",

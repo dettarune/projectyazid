@@ -1,13 +1,23 @@
 import Joi from "joi";
 
-export type CategoryResponse = {
+export type CategoryRes = {
   id: string;
   categoryName: string;
 };
 
-export type LocationResponse = {
+export type LocationRes = {
   id: string;
   locationName: string;
+};
+
+export type ImageRes = {
+  imageUrl: string;
+};
+
+export type UnitRes = {
+  id: string;
+  itemUnitCode: string;
+  status: string;
 };
 
 export type PutCategoryReq = {
@@ -30,34 +40,44 @@ export type CreateItemReq = {
   initialStock: number;
 };
 
-export type ImageResponse = {
-  imageUrl: string;
-};
+// export type ItemRes = {
+//   id: string;
+//   itemCode: string;
+//   name: string;
+//   description: string;
+//   isAvalible: boolean;
+//   category: CategoryRes;
+//   location: LocationRes;
+//   image: ImageRes;
+//   avalibleUnit?: number
+// };
 
-export type ItemResponse = {
+export type ItemRes = {
   id: string;
   itemCode: string;
   name: string;
   description: string;
   isAvalible: boolean;
-  category: CategoryResponse;
-  location: LocationResponse;
-  image: ImageResponse;
-  avalibleUnit?: number
-};
+  category: CategoryRes;
+  location: LocationRes;
+  image: ImageRes;
+  avalibleUnit?: number;
+  totalUnit?: number;
+  unit?: UnitRes[];
+}
 
-export type ItemDetailResponse = {
-  id: string;
-  itemCode: string;
-  name: string;
-  description: string;
-  location: string;
-  category: string;
-  isAvalible: boolean;
-  image: string;
-  totalUnit: number;
-  unit: UnitResponse[];
-};
+// export type ItemDetailResponse = {
+//   id: string;
+//   itemCode: string;
+//   name: string;
+//   description: string;
+//   location: string;
+//   category: string;
+//   isAvalible: boolean;
+//   image: string;
+//   totalUnit: number;
+//   unit: UnitResponse[];
+// };
 
 export type UpdateItemReq = {
   name?: string;
@@ -65,12 +85,6 @@ export type UpdateItemReq = {
   categoryId?: string;
   locationId?: string;
   image?: Buffer;
-};
-
-export type UnitResponse = {
-  id: string;
-  itemUnitCode: string;
-  status: string;
 };
 
 export type PutItemAvabilityReq = {
