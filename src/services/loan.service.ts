@@ -220,14 +220,12 @@ export const acceptLoanById = async (loanId: string): Promise<LoanResponse> => {
       },
     });
 
-    sendNotifToUser(
-      {
-        title: "Pengajuan Disetujui",
-        body: `Barang "${acceptedLoan.unit.item.name}" sudah bisa diambil di "${unitLocation?.locationName}"`,
-        user_id: acceptedLoan.user.id,
-      },
-      "loan",
-    );
+    sendNotifToUser({
+      title: "Pengajuan Disetujui",
+      body: `Barang "${acceptedLoan.unit.item.name}" sudah bisa diambil di "${unitLocation?.locationName}"`,
+      userId: acceptedLoan.user.id,
+      type: 'loan'
+    });
 
     return {
       ...acceptedLoan,
@@ -282,15 +280,13 @@ export const rejectLoanById = async (
     });
 
     const reason = payload.reason || "Ditolak tanpa alasan";
-
-    sendNotifToUser(
-      {
-        title: "Pengajuan Ditolak",
-        body: reason,
-        user_id: rejectedLoan.user.id,
-      },
-      "loan",
-    );
+    
+    sendNotifToUser({
+      title: "Pengajuan Ditolak",
+      body: reason,
+      userId: rejectedLoan.user.id,
+      type: 'loan'
+    })
 
     return {
       reason: payload.reason,

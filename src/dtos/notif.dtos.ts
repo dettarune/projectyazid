@@ -1,24 +1,27 @@
 import Joi from "joi";
+import { UserRole } from "./user.dto";
+
+type notifType = 'loan' | 'damage';
 
 export type CreateFCMToken = {
     token: string;
-    user_id: string;
-};
+    userId: string;
+}
 
-export type UserNotifReq = {
-    user_id: string;
+export type SendNotifReq = {
     title: string;
     body: string;
+    userId?: string;
     loanId?: string;
+    type?: notifType;
 }
 
-export type AdminNotifReq = {
-    title: string;
-    body: string;
-    loanId: string;
+export type GetNotifReq = {
+    userId: string;
+    role: UserRole;
 }
 
-export type NotifReq = {
+export type GetNotifRes = {
     id: string;
     title: string;
     body: string;

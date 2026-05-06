@@ -24,7 +24,7 @@ export const createDamageReport = async (
       data: {
         userId: payload.userId,
         itemUnitId: payload.unitId,
-        title: payload.title
+        title: payload.title,
       },
       select: {
         id: true,
@@ -69,8 +69,8 @@ export const getAllDamageReport = async (
         title: true,
       },
       orderBy: {
-        created_at: 'desc'
-      }
+        created_at: "desc",
+      },
     });
     return reports.map((d) => ({
       id: d.id,
@@ -121,16 +121,18 @@ export const updateReportById = async (
       sendNotifToUser({
         title: "Aduan Diproses",
         body: "Laporan sedang dalam proses penanganan",
-        user_id: updatedStatus.user.id
-      }, 'damage')
+        userId: updatedStatus.user.id,
+        type: "damage",
+      });
     }
 
     if (payload.status === "selesai") {
       sendNotifToUser({
         title: "Aduan Selesai",
-        body: "Lapora seudah selesai ditangani",
-        user_id: updatedStatus.user.id
-      }, 'damage')
+        body: "Laporan seudah selesai ditangani",
+        userId: updatedStatus.user.id,
+        type: "damage",
+      });
     }
 
     return {
