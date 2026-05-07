@@ -12,7 +12,7 @@ import { CreateUserReq } from "../dtos/user.dto";
 export const createUser = asyncHandler(async (req: Request, res: Response) => {
   const result = await createNewUser(req.body as CreateUserReq);
 
-  return res.status(200).json({
+  return res.status(201).json({
     status: "success",
     statusCode: 200,
     message: "Berhasil menambah pengguna baru",

@@ -57,7 +57,7 @@ export const sendNotifToAdmin = async (
         body: payload.body,
       },
       data: {
-        loanId: String(payload.loanId),
+        loanId: String(payload.loanId ?? ""),
       },
       tokens: token.map((t) => t.token),
     };
@@ -137,9 +137,11 @@ export const getNotifByUser = async (
               user: {
                 role: "admin",
               },
+              isRead: false,
             }
           : {
               user_id: payload.userId,
+              isRead: false,
             },
       select: {
         id: true,
@@ -150,6 +152,7 @@ export const getNotifByUser = async (
       orderBy: {
         created_at: "desc",
       },
+      take: 10
     });
   } catch (err: any) {
     logger.error(`getNotifById service error: ${err.message}`);

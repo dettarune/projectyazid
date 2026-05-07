@@ -36,7 +36,7 @@ export const createCategory = asyncHandler(
 
     const result = await addNewCategory(categoryName);
 
-    return res.status(200).json({
+    return res.status(201).json({
       status: "success",
       statusCode: 200,
       message: "Berhasil menambah category",
@@ -51,7 +51,7 @@ export const createLocation = asyncHandler(
 
     const result = await addNewLocation(locationName);
 
-    return res.status(200).json({
+    return res.status(201).json({
       status: "success",
       statusCode: 200,
       message: "Berhasil menambah location",

@@ -19,6 +19,7 @@ export type LoanReq = {
   returnDate: string;
 };
 export type UserData = {
+  id?: string;
   username: string;
   phone?: string;
 };

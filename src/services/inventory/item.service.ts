@@ -116,7 +116,7 @@ export const getItemById = async (id: string): Promise<ItemRes> => {
         description: true,
         location: { select: { id: true, locationName: true } },
         category: { select: { id: true, categoryName: true } },
-        image: { select: { id: true, imageUrl: true } },
+        image: { select: { imageUrl: true } },
         isAvalible: true,
         Items_Units: {
           select: {
@@ -126,7 +126,7 @@ export const getItemById = async (id: string): Promise<ItemRes> => {
             isAvalible: true,
           },
           orderBy: {
-            created_at: "asc",
+            itemUnitCode: 'asc'
           },
         },
         _count: { select: { Items_Units: true } },

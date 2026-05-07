@@ -1,3 +1,4 @@
+import { UnitStatus } from "@prisma/client";
 import logger from "../configs/logger.config";
 import prisma from "../configs/prisma-client.config";
 import {
@@ -6,7 +7,8 @@ import {
   ReportRes,
 } from "../dtos/damage-report.dto";
 import { createError } from "../exceptions/error.exception";
-import { sendNotifToUser } from "./notif.service";
+import { sendNotifToAdmin, sendNotifToUser } from "./notif.service";
+import { SendNotifReq } from "../dtos/notif.dtos";
 
 export const createDamageReport = async (
   payload: CreateReportReq,
@@ -30,7 +32,7 @@ export const createDamageReport = async (
         id: true,
         status: true,
         user: {
-          select: { username: true, phone: true },
+          select: { id: true, username: true, phone: true },
         },
         unit: {
           select: { itemUnitCode: true, item: { select: { name: true } } },
@@ -38,6 +40,12 @@ export const createDamageReport = async (
         title: true,
       },
     });
+
+    await sendNotifToAdmin({
+      title: "Laporan Kerusakan Baru",
+      body: `${createdReport.user?.username ?? "User"} melaporkan ${payload.title ?? "kerusakan"}`,
+    });
+
     return {
       ...createdReport,
       unit: {
@@ -61,7 +69,7 @@ export const getAllDamageReport = async (
         id: true,
         status: true,
         user: {
-          select: { username: true, phone: true },
+          select: { id: true, username: true, phone: true },
         },
         unit: {
           select: { itemUnitCode: true, item: { select: { name: true } } },
@@ -88,62 +96,77 @@ export const getAllDamageReport = async (
   }
 };
 
-export const updateReportById = async (
+export const updateStatus = async (
   payload: PatchReportStatus,
 ): Promise<ReportRes> => {
   try {
-    console.log(payload);
     const isReportExist = await prisma.damageReport.findUnique({
       where: { id: payload.id },
     });
-    if (!isReportExist)
-      throw createError("failed", 404, "Laporan kerusakan tidak ditemukan");
 
-    const updatedStatus = await prisma.damageReport.update({
-      where: { id: payload.id },
-      data: {
-        status: payload.status,
-      },
-      select: {
-        id: true,
-        status: true,
-        user: {
-          select: { id: true, username: true, phone: true },
+    if (!isReportExist)
+      throw createError("failed", 404, "Laporan tidak ditemukan");
+
+    const updatedReport = await prisma.$transaction(async (tx) => {
+      const report = await tx.damageReport.update({
+        where: {
+          id: payload.id,
         },
-        unit: {
-          select: { itemUnitCode: true, item: { select: { name: true } } },
+        data: {
+          status: payload.status,
         },
-        title: true,
-      },
+        select: {
+          id: true,
+          status: true,
+          user: {
+            select: { id: true, username: true, phone: true },
+          },
+          unit: {
+            select: { itemUnitCode: true, item: { select: { name: true } } },
+          },
+          title: true,
+        },
+      });
+
+      const status: UnitStatus =
+        payload.status == "diproses" ? "perbaikan" : "tersedia";
+
+      await tx.items_Units.update({
+        where: {
+          itemUnitCode: report.unit.itemUnitCode,
+        },
+        data: { status },
+      });
+
+      return report;
     });
 
-    if (payload.status === "diproses") {
-      sendNotifToUser({
-        title: "Aduan Diproses",
-        body: "Laporan sedang dalam proses penanganan",
-        userId: updatedStatus.user.id,
-        type: "damage",
-      });
-    }
+    const notif: SendNotifReq =
+      payload.status == "diproses"
+        ? {
+            title: "Aduan Diproses",
+            body: "Laporan sedang dalam proses penanganan",
+            userId: updatedReport.user.id,
+            type: "damage",
+          }
+        : {
+            title: "Aduan Selesai Ditangani",
+            body: "Laporan sudah selesai ditangani",
+            userId: updatedReport.user.id,
+            type: "damage",
+          };
 
-    if (payload.status === "selesai") {
-      sendNotifToUser({
-        title: "Aduan Selesai",
-        body: "Laporan seudah selesai ditangani",
-        userId: updatedStatus.user.id,
-        type: "damage",
-      });
-    }
+    await sendNotifToUser(notif);
 
     return {
-      ...updatedStatus,
+      ...updatedReport,
       unit: {
-        itemName: updatedStatus.unit.item.name,
-        itemUnitCode: updatedStatus.unit.itemUnitCode,
+        itemName: updatedReport.unit.item.name,
+        itemUnitCode: updatedReport.unit.itemUnitCode,
       },
     };
   } catch (err: any) {
-    logger.error(`updateReportById service error: ${err.message}`);
+    logger.error(`updateStatus service error: ${err.message}`);
     throw err;
   }
 };

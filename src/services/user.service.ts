@@ -91,6 +91,9 @@ export const getUsersList = async (): Promise<UserRes[]> => {
         phone: true,
         role: true,
       },
+      orderBy: {
+        created_at: 'asc'
+      }
     });
   } catch (err: any) {
     logger.error(`User service error: ${err.message}`);

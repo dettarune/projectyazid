@@ -41,7 +41,7 @@ export const createReportSchema = Joi.object({
 
 export const patchReportStatusSchema = Joi.object({
   status: Joi.string()
-    .valid("pending", "diproses", "selesai")
+    .valid("diproses", "selesai")
     .required()
     .messages({
       "string.empty": "status tidak boleh kosong",
