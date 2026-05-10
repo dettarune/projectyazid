@@ -1,5 +1,5 @@
 import Joi from "joi";
-import { UserData } from "./loan.dto";
+import { UserRes } from "./user.dto";
 
 export type CreateReportReq = {
   userId: string;
@@ -17,7 +17,7 @@ type ReportStatus = "pending" | "diproses" | "selesai";
 export type ReportRes = {
   id: string;
   status: ReportStatus;
-  user: UserData;
+  user: UserRes;
   unit: UnitData;
   title: string;
 };

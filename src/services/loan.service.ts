@@ -102,7 +102,7 @@ export const recordLoan = async (payload: LoanReq): Promise<LoanRes> => {
     if (role == "user") {
       await sendNotifToAdmin({
         title: "Pengajuan Pinjaman Baru",
-        body: `${loan.user.username} mengajukan pinjam "${loan.unit.item.name}" untuk tanggal ${formatDate(loan.borrowedDate)}`,
+        body: `${loan.user.username} mengajukan pinjam ${loan.unit.item.name} untuk tanggal ${formatDate(loan.borrowedDate)}`,
         loanId: loan.id,
       });
     }
@@ -285,8 +285,8 @@ export const rejectLoanById = async (
     });
 
     return {
-      reason: payload.reason,
       ...rejectedLoan,
+      reason: reason
     };
   } catch (err: any) {
     logger.error(`rejectLoanById service error: ${err.message}`);
@@ -382,7 +382,7 @@ export const confirmReturnLoan = async (
     });
     return {
       ...confirmed,
-      returnedAt: formatDate(new Date().toLocaleDateString()),
+      returnedAt: formatDate(new Date()),
     };
   } catch (err: any) {
     logger.error(`confirmReturnLoan service error: ${err.message}`);

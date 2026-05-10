@@ -126,7 +126,7 @@ export const getItemById = async (id: string): Promise<ItemRes> => {
             isAvalible: true,
           },
           orderBy: {
-            itemUnitCode: 'asc'
+            created_at: 'asc'
           },
         },
         _count: { select: { Items_Units: true } },

@@ -29,9 +29,9 @@ export const createLoan = asyncHandler(async (req: Request, res: Response) => {
   };
 
   const result = await recordLoan(payload);
-  return res.status(200).json({
+  return res.status(201).json({
     status: "success",
-    statusCode: 200,
+    statusCode: 201,
     message: "Berhasil mencatat data peminjaman baru",
     data: result,
   });

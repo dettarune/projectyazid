@@ -1,5 +1,5 @@
 import Joi from "joi";
-import { UserRole } from "./user.dto";
+import { UserRes, UserRole } from "./user.dto";
 
 export type LoanStatusReq = "pending" | "dipinjam" | "dikembalikan" | "ditolak";
 export type LoanStatus =
@@ -18,11 +18,6 @@ export type LoanReq = {
   borrowedDate: string;
   returnDate: string;
 };
-export type UserData = {
-  id?: string;
-  username: string;
-  phone?: string;
-};
 type ItemData = {
   name: string;
   location?: string;
@@ -36,7 +31,7 @@ type UnitData = {
 export type LoanRes = {
   id: string;
   loanCode: string;
-  user: UserData;
+  user: UserRes;
   unit: UnitData;
   borrowedDate: string;
   returnDate: string;
@@ -66,7 +61,7 @@ export type LoanDetailRes = {
   loanCode: string;
   borrowedDate: string;
   returnDate: string;
-  user?: UserData;
+  user?: UserRes;
   purpose?: string; 
   unit: UnitData;
 };

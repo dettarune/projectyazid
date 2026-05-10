@@ -10,11 +10,11 @@ export type CreateUserReq = {
 };
 
 export type UserRes = {
-  id: string,
+  id?: string,
   username: string;
-  email: string;
-  phone: string;
-  role: UserRole;
+  email?: string;
+  phone?: string;
+  role?: UserRole;
 };
 
 export const userSchema: ObjectSchema = Joi.object({
