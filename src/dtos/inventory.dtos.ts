@@ -40,18 +40,6 @@ export type CreateItemReq = {
   initialStock: number;
 };
 
-// export type ItemRes = {
-//   id: string;
-//   itemCode: string;
-//   name: string;
-//   description: string;
-//   isAvalible: boolean;
-//   category: CategoryRes;
-//   location: LocationRes;
-//   image: ImageRes;
-//   avalibleUnit?: number
-// };
-
 export type ItemRes = {
   id: string;
   itemCode: string;
@@ -65,19 +53,6 @@ export type ItemRes = {
   totalUnit?: number;
   unit?: UnitRes[];
 }
-
-// export type ItemDetailResponse = {
-//   id: string;
-//   itemCode: string;
-//   name: string;
-//   description: string;
-//   location: string;
-//   category: string;
-//   isAvalible: boolean;
-//   image: string;
-//   totalUnit: number;
-//   unit: UnitResponse[];
-// };
 
 export type UpdateItemReq = {
   name?: string;
@@ -98,12 +73,19 @@ export type ItemAvabilityRes = {
   updated_at: Date;
 };
 
-export type UnitStatus = "tersedia" | "perbaikan";
+export type UnitStatus = "tersedia" | "perbaikan" | "dipinjam" | "dibooking";
 
 export type UpdateUnitReq = {
   id: string;
-  status: UnitStatus;
+  status: "tersedia" | "perbaikan";
 };
+
+export type UnitSchedule = {
+  id: string;
+  borrowedDate: string;
+  returnDate: string;
+  status: UnitStatus;
+}
 
 export const categorySchema = Joi.object({
   categoryName: Joi.string().max(20).required().messages({

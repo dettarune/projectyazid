@@ -205,21 +205,28 @@ export const putItemAvabilityById = async (
 ): Promise<ItemAvabilityRes> => {
   try {
     const isItemExist = await prisma.item.findUnique({
-      where: { id: py.itemId },
+      where: { id: py.itemId, },
       include: { Items_Units: true },
     });
 
     if (!isItemExist)
       throw createError("failed", 404, "Barang tidak ditemukan");
 
-    const isUnitBorrowed = isItemExist.Items_Units.some(
-      (u) => u.status == "dipinjam" || u.status == "dibooking",
-    );
+    const isUnitBorrowed = await prisma.loan.count({
+      where: {
+        status: {
+          in: ['dipinjam', 'pending']
+        },
+        unit: {
+          itemId: py.itemId
+        }
+      }
+    });
 
-    if (isUnitBorrowed == true) {
+    if (isUnitBorrowed > 0) {
       throw createError("failed", 400, "Masih ada unit barang yang dipinjam");
     }
-    5;
+
 
     return await prisma.$transaction(async (tx) => {
       await prisma.items_Units.updateMany({

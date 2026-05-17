@@ -15,7 +15,7 @@ export const addNewLocation = async (
 
     return await prisma.location.create({
       data: { locationName },
-      select: { id: true, locationName: true },
+      select: { id: true, locationName: true, isActive: true },
     });
   } catch (err: any) {
     logger.error(`addNewLocation service error: ${err.message}`);
@@ -51,18 +51,21 @@ export const patchLocationById = async (
       throw createError("failed", 404, "Location tidak ditemukan");
 
     if (payload.isActive === false) {
-      const activeUnit = await prisma.items_Units.count({
+      const activeLoan = await prisma.loan.count({
         where: {
-          item: {
-            locationId: payload.id,
-          },
           status: {
-            in: ["dipinjam", "dibooking"],
+            in: ["pending", "dipinjam"],
+          },
+
+          unit: {
+            item: {
+              locationId: payload.id,
+            },
           },
         },
       });
 
-      if (activeUnit > 0)
+      if (activeLoan > 0)
         throw createError(
           "failed",
           400,

@@ -1,8 +1,13 @@
 import logger from "../../configs/logger.config";
 import prisma from "../../configs/prisma-client.config";
-import { UnitRes, UpdateUnitReq } from "../../dtos/inventory.dtos";
+import {
+  UnitRes,
+  UnitSchedule,
+  UpdateUnitReq,
+} from "../../dtos/inventory.dtos";
 import { createError } from "../../exceptions/error.exception";
 import { makeUnitCode } from "../../utils/inventory.util";
+import { formatDate } from "../../utils/loan.util";
 
 export const addNewUnit = async (itemId: string): Promise<UnitRes> => {
   try {
@@ -68,6 +73,45 @@ export const updateUnitById = async (
     });
   } catch (err: any) {
     logger.error(`updateUnitById service error: ${err.message}`);
+    throw err;
+  }
+};
+
+export const getUnitSchedule = async (
+  unitId: string,
+): Promise<UnitSchedule[]> => {
+  try {
+    const isUnitExist = await prisma.items_Units.findUnique({
+      where: {
+        id: unitId,
+      },
+    });
+
+    if (!isUnitExist) throw createError("failed", 404, "Unit tidak ditemukan");
+
+    const schedules = await prisma.loan.findMany({
+      where: {
+        unitId,
+        status: {
+          in: ["dipinjam", "pending"],
+        },
+      },
+      select: {
+        id: true,
+        borrowedDate: true,
+        returnDate: true,
+        status: true,
+      },
+    });
+
+    return schedules.map((d) => ({
+      id: d.id,
+      borrowedDate: formatDate(d.borrowedDate),
+      returnDate: formatDate(d.returnDate),
+      status: d.status == "pending" ? "dibooking" : "dipinjam",
+    }));
+  } catch (err: any) {
+    logger.error(`getUnitSchedule service error: ${err.message}`);
     throw err;
   }
 };

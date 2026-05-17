@@ -1,4 +1,3 @@
-import { UnitStatus } from "@prisma/client";
 import logger from "../configs/logger.config";
 import prisma from "../configs/prisma-client.config";
 import {
@@ -15,7 +14,6 @@ import { createError } from "../exceptions/error.exception";
 import {
   formatDate,
   getLoanStatus,
-  getUnitErrMessage,
   makeLoanCode,
   mapLoanDetail,
 } from "../utils/loan.util";
@@ -24,7 +22,9 @@ import { sendNotifToAdmin, sendNotifToUser } from "./notif.service";
 export const recordLoan = async (payload: LoanReq): Promise<LoanRes> => {
   try {
     const now = new Date();
+
     const borrowedDate = new Date(payload.borrowedDate);
+    const returnDate = new Date(payload.returnDate);
 
     if (borrowedDate < now) {
       throw createError(
@@ -34,75 +34,126 @@ export const recordLoan = async (payload: LoanReq): Promise<LoanRes> => {
       );
     }
 
+    if (returnDate < borrowedDate) {
+      throw createError("failed", 400, "Tanggal kembali tidak valid");
+    }
+
     const { role, ...anotherData } = payload;
-
-    const unitStatus: UnitStatus =
-      payload.role == "admin" ? "dipinjam" : "dibooking";
-
-    const loanStatus: LoanStatus =
-      payload.role == "admin" ? "dipinjam" : "pending";
+    console.log(role);
 
     const isUserExist = await prisma.user.findUnique({
-      where: { id: payload.userId },
+      where: {
+        id: payload.userId,
+      },
     });
 
     if (!isUserExist) throw createError("failed", 404, "User tidak ditemukan");
 
+    const loanStatus: LoanStatus = role == "admin" ? "dipinjam" : "pending";
+
     const loan = await prisma.$transaction(async (tx) => {
-      const update = await tx.items_Units.updateMany({
+      const unit = await tx.items_Units.findUnique({
         where: {
           id: payload.unitId,
-          status: "tersedia",
         },
-        data: {
-          status: unitStatus,
+        select: {
+          status: true,
         },
       });
 
-      if (update.count == 0) {
-        const currentUnit = await tx.items_Units.findUnique({
-          where: { id: payload.unitId },
-          select: {
-            status: true,
+      if (!unit) throw createError("failed", 404, "Unit tidak ditemukan");
+
+      if (unit.status !== "tersedia") {
+        throw createError("failed", 400, `Unit sedang dalam ${unit.status}`);
+      }
+
+      const conflictLoan = await tx.loan.findFirst({
+        where: {
+          unitId: payload.unitId,
+
+          status: {
+            in: ["pending", "dipinjam"],
           },
-        });
+
+          AND: [
+            {
+              borrowedDate: {
+                lte: returnDate,
+              },
+            },
+            {
+              returnDate: {
+                gte: borrowedDate,
+              },
+            },
+          ],
+        },
+        select: {
+          status: true,
+        },
+      });
+
+      if (conflictLoan) {
+        const status =
+          conflictLoan.status == "pending" ? "dibooking" : "dipinjam";
         throw createError(
           "failed",
           400,
-          getUnitErrMessage(currentUnit?.status),
+          `Unit sudah ${status} pada tanggal tersebut`,
         );
       }
 
-      return await tx.loan.create({
+      const createdLoan = await tx.loan.create({
         data: {
           ...anotherData,
+          borrowedDate,
+          returnDate,
           status: loanStatus,
           loanCode: makeLoanCode(),
         },
+
         select: {
           id: true,
           loanCode: true,
           status: true,
+
           user: {
-            select: { username: true, phone: true },
+            select: {
+              username: true,
+              phone: true,
+            },
           },
+
           unit: {
             select: {
               itemUnitCode: true,
               status: true,
-              item: { select: { name: true } },
+
+              item: {
+                select: {
+                  name: true,
+                },
+              },
             },
           },
+
           borrowedDate: true,
           returnDate: true,
         },
       });
+
+      return createdLoan;
     });
 
     if (role == "user") {
+      console.log("Oke oke");
       await sendNotifToAdmin({
         title: "Pengajuan Pinjaman Baru",
-        body: `${loan.user.username} mengajukan pinjam ${loan.unit.item.name} untuk tanggal ${formatDate(loan.borrowedDate)}`,
+
+        body: `${loan.user.username} mengajukan pinjam ${
+          loan.unit.item.name
+        } untuk tanggal ${formatDate(loan.borrowedDate)}`,
+
         loanId: loan.id,
       });
     }
@@ -130,6 +181,7 @@ export const getAllLoanRecord = async (userId?: string): Promise<LoanRes[]> => {
         },
         unit: {
           select: {
+            id: true,
             itemUnitCode: true,
             status: true,
             item: { select: { name: true } },
@@ -146,8 +198,8 @@ export const getAllLoanRecord = async (userId?: string): Promise<LoanRes[]> => {
 
     return loans.map((l) => ({
       ...l,
-      borrowedDate: formatDate(l.borrowedDate),
-      returnDate: formatDate(l.returnDate),
+      borrowedDate: l.borrowedDate.toISOString(),
+      returnDate: l.returnDate.toISOString(),
       status: getLoanStatus({ status: l.status, returnDate: l.returnDate }),
     }));
   } catch (err: any) {
@@ -169,42 +221,30 @@ export const acceptLoanById = async (loanId: string): Promise<LoanRes> => {
 
     if (!isLoanExist)
       throw createError("failed", 404, "Data peminjaman tidak ditemukan");
-
-    const acceptedLoan = await prisma.$transaction(async (tx) => {
-      await tx.items_Units.update({
-        where: {
-          id: isLoanExist.unitId,
+    const acceptedLoan = await prisma.loan.update({
+      where: {
+        id: loanId,
+      },
+      data: {
+        status: "dipinjam",
+      },
+      select: {
+        id: true,
+        loanCode: true,
+        user: {
+          select: { id: true, username: true, phone: true },
         },
-        data: {
-          status: "dipinjam",
-        },
-      });
-
-      return await tx.loan.update({
-        where: {
-          id: loanId,
-        },
-        data: {
-          status: "dipinjam",
-        },
-        select: {
-          id: true,
-          loanCode: true,
-          user: {
-            select: { id: true, username: true, phone: true },
+        unit: {
+          select: {
+            itemUnitCode: true,
+            status: true,
+            item: { select: { id: true, name: true, locationId: true } },
           },
-          unit: {
-            select: {
-              itemUnitCode: true,
-              status: true,
-              item: { select: { id: true, name: true, locationId: true } },
-            },
-          },
-          borrowedDate: true,
-          returnDate: true,
-          status: true,
         },
-      });
+        borrowedDate: true,
+        returnDate: true,
+        status: true,
+      },
     });
 
     const unitLocation = await prisma.location.findUnique({
@@ -250,29 +290,19 @@ export const rejectLoanById = async (
     if (!isLoanExist)
       throw createError("failed", 404, "Data peminjaman tidak ditemukan");
 
-    const rejectedLoan = await prisma.$transaction(async (tx) => {
-      await tx.items_Units.update({
-        where: {
-          id: isLoanExist.unitId,
-        },
-        data: {
-          status: "tersedia",
-        },
-      });
-      return await tx.loan.update({
-        where: {
-          id: payload.loanId,
-        },
-        data: {
-          status: "ditolak",
-        },
-        select: {
-          id: true,
-          loanCode: true,
-          status: true,
-          user: { select: { id: true } },
-        },
-      });
+    const rejectedLoan = await prisma.loan.update({
+      where: {
+        id: payload.loanId,
+      },
+      data: {
+        status: "ditolak",
+      },
+      select: {
+        id: true,
+        loanCode: true,
+        status: true,
+        user: { select: { id: true } },
+      },
     });
 
     const reason = payload.reason || "Ditolak tanpa alasan";
@@ -286,7 +316,7 @@ export const rejectLoanById = async (
 
     return {
       ...rejectedLoan,
-      reason: reason
+      reason: reason,
     };
   } catch (err: any) {
     logger.error(`rejectLoanById service error: ${err.message}`);

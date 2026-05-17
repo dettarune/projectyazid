@@ -16,7 +16,11 @@ import {
   updateItemById,
   putItemAvabilityById,
 } from "../services/inventory/item.service";
-import { addNewUnit, updateUnitById } from "../services/inventory/unit.service";
+import {
+  addNewUnit,
+  getUnitSchedule,
+  updateUnitById,
+} from "../services/inventory/unit.service";
 import { getUserFromJWT } from "../utils/auth.util";
 import { UserRole } from "@prisma/client";
 import {
@@ -223,6 +227,18 @@ export const updateUnit = asyncHandler(async (req: Request, res: Response) => {
     status: "success",
     statusCode: 200,
     message: "Status unit berhasil di update",
+    data: result,
+  });
+});
+
+export const getUnit = asyncHandler(async (req: Request, res: Response) => {
+  const unitId = encodeURIComponent(req.params?.unitId as string);
+
+  const result = await getUnitSchedule(unitId);
+  return res.status(200).json({
+    status: "success",
+    statusCode: 200,
+    message: "Berhasil mengambil data schedule unit",
     data: result,
   });
 });

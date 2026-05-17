@@ -1,5 +1,6 @@
 import Joi from "joi";
 import { UserRes, UserRole } from "./user.dto";
+import { UnitStatus } from "./inventory.dtos";
 
 export type LoanStatusReq = "pending" | "dipinjam" | "dikembalikan" | "ditolak";
 export type LoanStatus =
@@ -8,7 +9,6 @@ export type LoanStatus =
   | "dikembalikan"
   | "ditolak"
   | "terlambat";
-export type UnitStatus = "tersedia" | "dibooking" | "dipinjam" | "perbaikan";
 
 export type LoanReq = {
   userId: string;
@@ -88,9 +88,9 @@ export const loanSchema = Joi.object({
     "date.base": "borrowedDate harus berupa tanggal",
     "any.required": "borrowedDate wajib diisi",
   }),
-  returnDate: Joi.date().greater(Joi.ref("borrowedDate")).required().messages({
+
+  returnDate: Joi.date().required().messages({
     "date.base": "returnDate harus berupa tanggal",
-    "date.greater": "returnDate harus setelah borrowedDate",
     "any.required": "returnDate wajib diisi",
   }),
 });

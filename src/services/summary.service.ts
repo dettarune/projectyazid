@@ -9,11 +9,11 @@ export const getSummaryData = async (): Promise<SummaryRes> => {
     });
 
     const borrowedItem = await prisma.items_Units.count({
-      where: { status: "dipinjam" },
+      where: { status: "tersedia" },
     });
 
-    const damagedItem = await prisma.damageReport.count({
-      where: { OR: [{ status: "diproses" }, { status: "pending" }] },
+    const damagedItem = await prisma.loan.count({
+      where: { OR: [{ status: "dipinjam" }, { status: "pending" }] },
     });
 
     return {

@@ -16,6 +16,7 @@ import {
   updateItemAvalible,
   updateUnit,
   patchLocation,
+  getUnit,
 } from "../controllers/inventory.controller";
 import { validateDTO } from "../middlewares/validation.middleware";
 import {
@@ -37,6 +38,8 @@ route.get("/item/:itemId", getItem);
 
 route.get("/category", getCategorys);
 route.get("/location", getLocations);
+
+route.get("/unit/schedule/:unitId", getUnit);
 
 route.use(adminMiddleware);
 

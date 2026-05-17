@@ -3,27 +3,17 @@ import { LoanDetailRes, LoanStatusReq, LoanStatus } from "../dtos/loan.dto";
 export function makeLoanCode(): string {
   const now = new Date();
 
-  const dateString = `${now.getFullYear()}${now.getMonth()}${now.getDay()}`;
-  const randomNumber = String(Math.floor(Math.random() * 1000)).padStart(
-    3,
-    "0",
+  const dateString =
+    `${now.getFullYear()}` +
+    `${String(now.getMonth() + 1).padStart(2, "0")}` +
+    `${String(now.getDate()).padStart(2, "0")}`;
+
+  const randomNumber = String(
+    Math.floor(1000 + Math.random() * 9000),
   );
 
   return `#PJ-${dateString}-${randomNumber}`;
 }
-
-export const getUnitErrMessage = (status?: string): string => {
-  switch (status) {
-    case "dipinjam":
-      return "Unit sedang dipinjam";
-    case "dibooking":
-      return "Unit sudah dibooking";
-    case "perbaikan":
-      return "Unit sedang dalam perbaikan";
-    default:
-      return "Unit tidak tersedia";
-  }
-};
 
 export const formatDate = (dateInput: string | Date): string => {
   const date = new Date(dateInput);
@@ -32,11 +22,19 @@ export const formatDate = (dateInput: string | Date): string => {
     return "Invalid date";
   }
 
-  return date.toLocaleDateString("en-GB", {
+  return date.toLocaleString("id-ID", {
     day: "2-digit",
     month: "short",
     year: "numeric",
+
+    hour: "2-digit",
+    minute: "2-digit",
   });
+};
+
+export const normalizeDate = (date: Date) => {
+  date.setHours(0, 0, 0, 0);
+  return date;
 };
 
 export const getLoanStatus = (loan: {

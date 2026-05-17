@@ -7,7 +7,7 @@ import {
   ReportRes,
 } from "../dtos/damage-report.dto";
 import { createError } from "../exceptions/error.exception";
-import { sendNotifToAdmin, sendNotifToUser } from "./notif.service";
+import {sendNotifToAdmin, sendNotifToUser } from "./notif.service";
 import { SendNotifReq } from "../dtos/notif.dtos";
 
 export const createDamageReport = async (

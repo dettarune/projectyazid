@@ -86,8 +86,6 @@ model Location {
 
 enum UnitStatus {
   tersedia
-  dibooking
-  dipinjam
   perbaikan
 }
 
@@ -120,8 +118,8 @@ model Loan {
   unitId       String
   userId       String
   loanCode     String     @unique
-  borrowedDate DateTime
-  returnDate   DateTime
+  borrowedDate DateTime   @db.Timestamptz()
+  returnDate   DateTime   @db.Timestamptz()
   purpose      String
   status       LoanStatus @default(pending)
   created_at   DateTime   @default(now())
