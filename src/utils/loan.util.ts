@@ -8,9 +8,7 @@ export function makeLoanCode(): string {
     `${String(now.getMonth() + 1).padStart(2, "0")}` +
     `${String(now.getDate()).padStart(2, "0")}`;
 
-  const randomNumber = String(
-    Math.floor(1000 + Math.random() * 9000),
-  );
+  const randomNumber = String(Math.floor(1000 + Math.random() * 9000));
 
   return `#PJ-${dateString}-${randomNumber}`;
 }
@@ -32,11 +30,6 @@ export const formatDate = (dateInput: string | Date): string => {
   });
 };
 
-export const normalizeDate = (date: Date) => {
-  date.setHours(0, 0, 0, 0);
-  return date;
-};
-
 export const getLoanStatus = (loan: {
   status: LoanStatusReq;
   returnDate: Date;
@@ -56,7 +49,7 @@ export const mapLoanDetail = (
 ): LoanDetailRes => {
   const base = {
     id: loan.id,
-    status: loan.status,
+    status: getLoanStatus({ status: loan.status, returnDate: loan.returnDate }),
     loanCode: loan.loanCode,
     borrowedDate: formatDate(loan.borrowedDate),
     returnDate: formatDate(loan.returnDate),
