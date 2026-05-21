@@ -1,0 +1,61 @@
+services:
+  # ============================================================
+  # Aplikasi utama: ta-inventory API
+  # ============================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ta-inventory-app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+      MAIL_USER: ${MAIL_USER}
+      MAIL_PASS: ${MAIL_PASS}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES: ${JWT_EXPIRES}
+      BASE_URL: ${BASE_URL}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID}
+      FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL}
+      FIREBASE_PRIVATE_KEY: ${FIREBASE_PRIVATE_KEY}
+    volumes:
+      # Persist gambar upload ke folder lokal
+      - ./data/images:/app/public/images
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ta-network
+
+  # ============================================================
+  # Database: PostgreSQL
+  # ============================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: ta-inventory-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      # Persist data DB ke folder lokal
+      - ./data/postgres:/var/lib/postgresql/data
+    ports:
+      # Opsional: akses dari tools seperti DBeaver
+      # Hapus jika tidak diperlukan (lebih aman)
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ta-network
+
+networks:
+  ta-network:
+    driver: bridge
