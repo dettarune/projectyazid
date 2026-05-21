@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
+  url = env("DATABASE_URL")
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum UserRole {
@@ -90,8 +90,7 @@ model Items_Units {
   created_at   DateTime   @default(now())
   updated_at   DateTime   @updatedAt
 
-  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
-
+  item         Item           @relation(fields: [itemId], references: [id], onDelete: Cascade)
   Loan         Loan[]
   DamageReport DamageReport[]
 }
@@ -108,8 +107,8 @@ model Loan {
   unitId       String
   userId       String
   loanCode     String     @unique
-  borrowedDate DateTime   @db.Timestamptz(6)
-  returnDate   DateTime   @db.Timestamptz(6)
+  borrowedDate DateTime
+  returnDate   DateTime
   purpose      String
   status       LoanStatus @default(pending)
   created_at   DateTime   @default(now())
@@ -117,11 +116,6 @@ model Loan {
 
   unit Items_Units @relation(fields: [unitId], references: [id])
   user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-enum NotifType {
-  inventaris
-  damage_report
 }
 
 model Notifications {

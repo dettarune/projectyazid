@@ -5,19 +5,16 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Install dependencies (termasuk devDeps untuk build TypeScript)
 COPY package*.json ./
 RUN npm ci
 
-# Copy source code
 COPY prisma ./prisma
 COPY src ./src
 COPY tsconfig.json ./
 
-# Generate Prisma client
-RUN npx prisma generate
+ENV DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy"
 
-# Compile TypeScript ke JavaScript
+RUN npx prisma generate
 RUN npm run build
 
 # ============================================================
@@ -27,23 +24,18 @@ FROM node:20-alpine AS production
 
 WORKDIR /app
 
-# Install only production dependencies
 COPY package*.json ./
-RUN npm ci --omit=dev
+# Install production deps + pastikan prisma CLI tersedia di node_modules
+RUN npm ci --omit=dev && npm install --save-dev prisma@6
 
-# Copy Prisma schema & generated client
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 COPY prisma ./prisma
-
-# Copy compiled output
 COPY --from=builder /app/dist ./dist
 
-# Buat folder untuk upload gambar
 RUN mkdir -p public/images
 
-# Expose port (sesuai PORT di .env = 3000)
 EXPOSE 3000
 
-# Jalankan migrasi DB lalu start aplikasi
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
+# Pakai ./node_modules/.bin/prisma langsung — tidak perlu npx download
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/index.js"]
